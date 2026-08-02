@@ -43,3 +43,44 @@ This is the one memorable element of the page. Everything else should stay quiet
 - Keep the interaction contained to the hero section only — it should not affect scroll or other sections.
 
 ## 3. Page structure
+
+### Landing page
+1. **Hero** — "Sailab Nazar" wordmark/logo, headline, subheadline, the rising-water interaction, primary CTA ("Check your risk" / dashboard link)
+2. **Problem framing** — brief section on why this matters (recent flood stats: 2022, 2025 floods)
+3. **How it works** — short explanation of the prediction pipeline (data sources → model → result), 3-4 steps max
+4. **CTA** — link to dashboard
+
+### Dashboard
+Form (left or top):
+- Select province
+- Select district (filtered by province)
+- Select time horizon (24hr / 3-day / weekly)
+- Optional toggle: "heavy rain in your area right now?"
+- Submit button: "Check flood risk"
+
+Result (right or below, appears after submit):
+- Risk level badge (Low / Medium / High / Severe) — color-coded using the palette above (teal → amber → danger red)
+- Map highlighting the selected district (Mapbox GL JS or Leaflet)
+- Contributing factors, shown as short plain-language lines (e.g. "high river level," "heavy recent rainfall")
+- Trend chart — rainfall over the past week for that district (Recharts)
+
+## 4. Copy guidelines
+- Active voice, verb-first for buttons: "Check flood risk," not "Submit"
+- No exclamation marks, no "please," no filler words
+- Errors state what happened and what to do next, in plain language — no raw technical error text shown to the user
+- Empty/result states are informative, not apologetic
+
+## 5. Stack reference
+- Next.js + TypeScript, Tailwind CSS
+- Mapbox GL JS or Leaflet for the risk map
+- Recharts for trend charts
+- React Hook Form + Zod for the input form
+- FastAPI backend serving the prediction model (see separate backend notes)
+
+## 6. Build order
+1. Static landing page layout (no interaction yet)
+2. Hero water interaction as an isolated component
+3. Dashboard form (static, no live data)
+4. Wire dashboard to backend `/predict` endpoint
+5. Add map + trend chart to result view
+6. Polish: responsive pass, reduced-motion fallback, accessibility (keyboard focus states, alt text on map)
