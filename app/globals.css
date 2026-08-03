@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* ── Sailab Nazar tokens ───────────────────────────────────────────────
+   Indus river & gauge board. Light, flat, hairline-ruled.
+   Neutrals are tinted toward the water hue (~240) so nothing reads as grey.
+   See DESIGN.md.
+   ──────────────────────────────────────────────────────────────────── */
+
+@theme {
+  --color-bone: oklch(0.963 0.008 240);
+  --color-bone-raised: oklch(0.985 0.005 240);
+  --color-bone-sunk: oklch(0.928 0.013 240);
+  --color-ink: oklch(0.235 0.032 252);
+  --color-ink-soft: oklch(0.492 0.036 252);
+  --color-rule: oklch(0.868 0.014 245);
+  --color-rule-strong: oklch(0.755 0.02 245);
+  --color-river: oklch(0.662 0.118 244);
+  --color-river-deep: oklch(0.372 0.088 250);
+  /* Water depth ramp, shallow to deep. It doubles as the footer scene's
+     atmospheric perspective: sky and far range read shallow, the near bank
+     and the ground the content sits on read deep. */
+  --color-river-shallow: oklch(0.79 0.088 240);
+  --color-river-mid: oklch(0.525 0.108 247);
+  --color-river-wash: oklch(0.898 0.038 240);
+  /* Text on a river ground. river-deep only reaches 2.3:1 there. */
+  --color-river-shade: oklch(0.288 0.086 252);
+  --color-vermilion: oklch(0.554 0.192 33);
+
+  /* Risk ramp. Used as large display type and as UI marks only, so the
+     target is 3:1; every value is verified against --color-bone-raised. */
+  --color-risk-low: oklch(0.545 0.088 148);
+  --color-risk-medium: oklch(0.645 0.128 78);
+  --color-risk-high: oklch(0.63 0.168 45);
+  --color-risk-severe: oklch(0.48 0.196 30);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, "SF Mono", monospace;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Signage-grade display type: widened + heavy, like painted board lettering. */
+  .display {
+    font-variation-settings: "wdth" 118;
+    letter-spacing: -0.025em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  .display-wide {
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.03em;
+  }
+
+  /* Measured values. Always mono, always tabular. */
+  .readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Small lowercase mono label. Used for units and gauge marks, not as
+     a decorative kicker above every heading. */
+  .mark {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-soft);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-river-deep);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-river);
+    color: var(--color-ink);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+}
+
+@layer utilities {
+  .prose-measure {
+    max-width: 68ch;
+  }
+
+  /* One staggered load reveal on the landing page. Nothing else. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: reveal 0.7s var(--ease-out-quart) forwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  @keyframes reveal {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ── Flood intro ───────────────────────────────────────────────────────
+   Bone screen, the water takes the viewport, holds a beat, then drains to
+   leave the hero standing.
+
+   Driven entirely by CSS so it runs before hydration and finishes even if
+   the component never mounts: the final keyframe is `visibility: hidden`,
+   so a reader with JS off is never left staring at a covered page. React
+   only removes the node afterwards and handles skipping.
+
+   Only transform and opacity animate. The bone veil is a separate layer
+   whose opacity drops while the water is already covering it, so nothing
+   ever animates a background colour.
+
+   The overlay is `pointer-events: none` throughout — it is decoration over
+   a fully rendered page and must never intercept a click. The skip
+   listeners are on `window`, so they fire regardless.
+   ──────────────────────────────────────────────────────────────────── */
+
+.flood-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  animation: flood-end 3.4s steps(1, end) forwards;
+}
+
+/* The white screen the site opens on. */
+.flood-intro-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bone);
+  animation: flood-veil 3.4s var(--ease-out-quart) forwards;
+}
+
+/* Each stratum: a full-viewport block with a wave crest on its top edge.
+   Delay staggers the arrival; duration is shortened to match so every
+   layer still finishes draining at the same moment. */
+.flood-intro-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 100%, 0);
+  animation-name: flood-rise;
+  animation-timing-function: var(--ease-out-quart);
+  animation-fill-mode: forwards;
+}
