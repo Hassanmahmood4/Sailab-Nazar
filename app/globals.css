@@ -279,3 +279,94 @@
   opacity: 0;
   animation: flood-mark 3.4s var(--ease-out-quart) forwards;
 }
+
+@media (min-width: 640px) {
+  .flood-intro-mark {
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}
+
+@keyframes flood-mark {
+  /* Hidden until the water is over it, held through the flooded stand, gone
+     before the water drains — so it never rides the crest down. */
+  0%,
+  28% {
+    opacity: 0;
+  }
+  36%,
+  62% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flood-end {
+  0% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* No flood, not even one frame. Consistent with the hero, which freezes
+     at mid stage rather than rising. */
+  .flood-intro {
+    display: none;
+  }
+}
+
+/* Leaflet: strip its default chrome down to the gauge-board vocabulary. */
+.leaflet-container {
+  background: var(--color-bone-sunk);
+  font-family: var(--font-sans);
+  outline: none;
+}
+
+.leaflet-control-attribution {
+  background: color-mix(in oklab, var(--color-bone-raised) 88%, transparent) !important;
+  color: var(--color-ink-soft) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  border-top: 1px solid var(--color-rule);
+  border-left: 1px solid var(--color-rule);
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-river-deep) !important;
+}
+
+.leaflet-bar a {
+  background: var(--color-bone-raised) !important;
+  color: var(--color-ink) !important;
+  border-bottom-color: var(--color-rule) !important;
+}
+
+.leaflet-bar a:hover {
+  background: var(--color-river-wash) !important;
+}
+
+.leaflet-bar {
+  border: 1px solid var(--color-rule-strong) !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
