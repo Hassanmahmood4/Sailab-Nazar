@@ -38,3 +38,51 @@ export const RISK_META: Record<
 };
 
 /* ── Request ────────────────────────────────────────────────────────── */
+
+export const predictionInput = z.object({
+  province: z.string().min(1, "Pick a province first"),
+  district: z.string().min(1, "Pick a district"),
+  horizon: z.enum(["24h", "3d", "7d"]),
+  heavyRainNow: z.boolean(),
+});
+
+export type PredictionInput = z.infer<typeof predictionInput>;
+
+/* ── Response ───────────────────────────────────────────────────────── */
+
+export type Factor = {
+  /** Plain-language line. No jargon, no model internals. */
+  text: string;
+  /** Which way this input pushed the result. */
+  direction: "raises" | "lowers";
+  /** Relative weight, 0–1, for the bar beside the line. */
+  weight: number;
+};
+
+export type Prediction = {
+  level: RiskLevel;
+  /** Probability of crossing flood stage inside the horizon, 0–100. */
+  probability: number;
+  riverStageM: number;
+  floodStageM: number;
+  factors: Factor[];
+  /** Observed rainfall for the past 7 days, oldest first. */
+  rainfall: { day: string; mm: number; forecast: boolean }[];
+  issuedAt: string;
+  /** True when the answer came from the local fallback, not the service. */
+  estimated: boolean;
+  /**
+   * Where the readings behind the forecast came from. The service reports
+   * this itself; a connected model scoring simulated feeds is not the same
+   * claim as a connected model scoring live gauges, and the interface says
+   * which one it is.
+   */
+  observations: "live" | "simulated";
+};
+
+export function levelFor(probability: number): RiskLevel {
+  if (probability >= 70) return "Severe";
+  if (probability >= 45) return "High";
+  if (probability >= 20) return "Medium";
+  return "Low";
+}
