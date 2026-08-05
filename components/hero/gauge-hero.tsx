@@ -23,3 +23,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
    prefers-reduced-motion: no waves, no rise, no fall. Frozen mid-stage,
    pointer input ignored.
    ────────────────────────────────────────────────────────────────────── */
+
+const GAUGE_MAX_M = 10;
+const DWELL_GAIN = 0.12;
+
+type Geometry = {
+  resting: number;
+  rising: number;
+  danger: number;
+  ceiling: number;
+};
+
+/** Water may reach the copy block's bottom edge, less a 28px air gap. */
+function geometryFor(heroH: number, copyBottom: number): Geometry {
+  const ceiling = Math.min(
+    0.6,
+    Math.max(0.26, 1 - (copyBottom + 28) / Math.max(1, heroH)),
+  );
+  return {
+    ceiling,
+    danger: ceiling * 0.82,
+    rising: ceiling * 0.5,
+    resting: Math.min(0.16, ceiling * 0.3),
+  };
+}
+
+type Stage = "safe" | "rising" | "high risk";
