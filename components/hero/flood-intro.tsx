@@ -46,3 +46,112 @@ import { FloodLife } from "./flood-life";
 
 /** Survives client-side navigation, resets on a real page load. */
 let playedThisLoad = false;
+
+/* Matches the CSS: 3.4s of animation, plus a frame so React removes the
+   node after it has finished rather than during the last step.
+
+   Split roughly 0.95s rising, 1.4s standing, 1.05s draining. The stand is
+   the longest phase on purpose — a flood is defined by how long the water
+   stays, not by how fast it arrived. */
+const RUN_MS = 3400;
+const TOTAL_MS = RUN_MS + 60;
+
+const W = 1440;
+const H = 120;
+
+/* Baseline sits well inside the box: the crest swings +/- 1.42x amplitude
+   around it, and anything above 0 would clip flat against the top edge and
+   stop reading as water. */
+const BASELINE = 58;
+
+/** Sine-composed crest, closed downward. Mirrors the hero's wavePath. */
+function crest(amp: number, freq: number, phase: number) {
+  const step = 8;
+  const points: string[] = [];
+  for (let x = 0; x <= W; x += step) {
+    const y =
+      BASELINE +
+      amp * Math.sin(phase + x * freq) +
+      amp * 0.42 * Math.sin(phase * 1.7 + x * freq * 2.4);
+    points.push(`${x === 0 ? "M" : "L"} ${x} ${y.toFixed(2)}`);
+  }
+  return `${points.join(" ")} L ${W} ${H} L 0 ${H} Z`;
+}
+
+/* Shallow leads, deep follows, so the flood reads as depth rather than as
+   one rectangle sliding up. Later strata are painted last and therefore
+   sit in front — which is also where the deepest water belongs, lowest on
+   screen. Each delay is subtracted from that layer's duration so all three
+   finish draining together. */
+const STRATA = [
+  { fill: "var(--color-river-shallow)", d: crest(30, 0.0075, 0.4), delay: 0, life: false },
+  { fill: "var(--color-river)", d: crest(24, 0.0095, 2.3), delay: 95, life: false },
+  { fill: "var(--color-river-deep)", d: crest(18, 0.0125, 4.1), delay: 190, life: true },
+];
+
+export function FloodIntro() {
+  const [done, setDone] = useState(playedThisLoad);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (done) return;
+
+    const end = () => {
+      playedThisLoad = true;
+      setDone(true);
+    };
+
+    timer.current = window.setTimeout(end, TOTAL_MS);
+
+    // Skippable. A reader who has seen it once and is here to work should
+    // never have to wait for it.
+    window.addEventListener("keydown", end, { once: true });
+    window.addEventListener("pointerdown", end, { once: true });
+    window.addEventListener("wheel", end, { once: true, passive: true });
+
+    return () => {
+      window.clearTimeout(timer.current);
+      window.removeEventListener("keydown", end);
+      window.removeEventListener("pointerdown", end);
+      window.removeEventListener("wheel", end);
+    };
+  }, [done]);
+
+  if (done) return null;
+
+  return (
+    <div className="flood-intro" aria-hidden="true">
+      <div className="flood-intro-veil" />
+
+      {STRATA.map((s) => (
+        <div
+          key={s.fill}
+          className="flood-intro-layer"
+          style={{
+            animationDelay: `${s.delay}ms`,
+            animationDuration: `${RUN_MS - s.delay}ms`,
+          }}
+        >
+          {/* Crest sits on top of a solid block, so the fill covers the
+              viewport however tall it is without stretching the wave. */}
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            preserveAspectRatio="none"
+            className="flood-intro-crest"
+          >
+            <path d={s.d} fill={s.fill} />
+          </svg>
+          <div className="flood-intro-body" style={{ background: s.fill }}>
+            {s.life && <FloodLife />}
+          </div>
+        </div>
+      ))}
+
+      {/* Bone on river-deep clears 9.3:1, so the mark stays legible for the
+          whole time it is up. */}
+      <div className="flood-intro-mark">
+        <Wordmark className="text-bone" />
+      </div>
+    </div>
+  );
+}
