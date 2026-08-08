@@ -28,3 +28,14 @@ const START = [
   { href: "/dashboard", label: "Check flood risk" },
   { href: "/#how-it-works", label: "How it works" },
 ];
+
+const EXPLORE = [
+  { href: "/", label: "Home" },
+  { href: "/#the-record", label: "The record" },
+];
+
+const SOURCES = [
+  { label: "river levels", value: "Indus River System Authority" },
+  { label: "rainfall", value: "Pakistan Meteorological Department" },
+  { label: "terrain", value: "Copernicus DEM, 30 m" },
+];
