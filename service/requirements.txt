@@ -1,0 +1,11 @@
+# Runtime only — what the deployed image needs to serve /predict.
+# scikit-learn is pinned to the minor that trained artifacts/model.joblib:
+# unpickling across minors is not guaranteed, and a silent load failure
+# would surface as a degraded service rather than a crash.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.7,<3.0
+scikit-learn>=1.8,<1.9
+numpy>=2.0,<3.0
+scipy>=1.13,<2.0
+joblib>=1.3,<2.0
