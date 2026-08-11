@@ -147,3 +147,163 @@ function Factors({
     </section>
   );
 }
+
+/* ── States ──────────────────────────────────────────────────────────── */
+
+export function ResultEmpty() {
+  return (
+    <div className="rounded-[12px] border border-dashed border-rule-strong px-6 py-14 text-center">
+      <p className="display text-[1.5rem] font-bold">Nothing selected yet</p>
+      <p className="mx-auto mt-3 max-w-[46ch] leading-relaxed text-ink-soft">
+        Pick a province and district, choose how far ahead you want to look, and
+        the forecast appears here with the readings behind it.
+      </p>
+      <dl className="mx-auto mt-8 grid max-w-[34rem] gap-x-8 gap-y-4 text-left sm:grid-cols-3">
+        {[
+          ["risk level", "with a probability"],
+          ["contributing factors", "in plain language"],
+          ["rainfall and stage", "for the past week"],
+        ].map(([k, v]) => (
+          <div key={k} className="border-t border-rule pt-3">
+            <dt className="text-[0.8125rem] font-semibold">{k}</dt>
+            <dd className="mark mt-0.5">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function ResultSkeleton() {
+  return (
+    <div className="space-y-5" aria-hidden="true">
+      <div className="h-[196px] animate-pulse rounded-[12px] bg-bone-sunk" />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="h-[260px] animate-pulse rounded-[12px] bg-bone-sunk" />
+        <div className="h-[260px] animate-pulse rounded-[12px] bg-bone-sunk" />
+      </div>
+    </div>
+  );
+}
+
+export function ResultError({
+  message,
+  hint,
+  onRetry,
+}: {
+  message: string;
+  hint: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="rounded-[12px] border border-vermilion bg-[color-mix(in_oklab,var(--color-vermilion)_7%,var(--color-bone-raised))] px-6 py-8">
+      <p className="text-[1.125rem] font-bold">{message}</p>
+      <p className="mt-2 max-w-[54ch] leading-relaxed text-ink-soft">{hint}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-5 rounded-[8px] border border-ink px-4 py-2 text-[0.875rem] font-semibold transition-colors duration-150 hover:bg-ink hover:text-bone"
+      >
+        Try again
+      </button>
+    </div>
+  );
+}
+
+/* ── Result ──────────────────────────────────────────────────────────── */
+
+export function RiskResult({
+  prediction,
+  district,
+  horizon,
+  seasonRecord,
+}: {
+  prediction: Prediction;
+  district: District;
+  horizon: string;
+  seasonRecord?: SeasonRecord | null;
+}) {
+  const issued = new Date(prediction.issuedAt).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return (
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <h2 className="display text-[clamp(1.5rem,3vw,2.125rem)] font-extrabold">
+            {district.name}
+          </h2>
+          <p className="mt-1 text-[0.875rem] text-ink-soft">
+            {provinceLabel(district.province)} · {district.river} ·{" "}
+            {HORIZON_PROSE[horizon]}
+          </p>
+        </div>
+        <p className="mark text-right">
+          issued {issued}
+          {/* Three distinct claims, and the reader is entitled to know which
+              one they are looking at: no service at all, the trained model
+              scoring simulated feeds, or the trained model on live gauges. */}
+          {prediction.estimated ? (
+            <>
+              <br />
+              local estimate · service not connected
+            </>
+          ) : (
+            prediction.observations === "simulated" && (
+              <>
+                <br />
+                model connected · simulated readings
+              </>
+            )
+          )}
+        </p>
+      </header>
+
+      <RiskBadge level={prediction.level} probability={prediction.probability} />
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
+          <StageStrip
+            stage={prediction.riverStageM}
+            flood={prediction.floodStageM}
+          />
+          <Factors factors={prediction.factors} level={prediction.level} />
+        </div>
+
+        <section className="overflow-hidden rounded-[12px] border border-rule bg-bone-raised">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-4">
+            <h3 className="text-[0.9375rem] font-bold tracking-tight">
+              Location
+            </h3>
+            <p className="readout text-[0.75rem] text-ink-soft">
+              {district.lat.toFixed(3)}°N {district.lng.toFixed(3)}°E
+            </p>
+          </div>
+          <div className="h-[300px] w-full lg:h-[calc(100%-3.75rem)] lg:min-h-[300px]">
+            <DistrictMap district={district} level={prediction.level} />
+          </div>
+          <p className="sr-only">
+            Map showing {district.name} district in{" "}
+            {provinceLabel(district.province)}, at {district.lat.toFixed(3)}{" "}
+            degrees north and {district.lng.toFixed(3)} degrees east, marked at{" "}
+            {prediction.level} flood risk. The governing channel is the{" "}
+            {district.river}.
+          </p>
+        </section>
+      </div>
+
+      <RainfallTrend data={prediction.rainfall} districtName={district.name} />
+
+      {seasonRecord && <SeasonRecordPanel record={seasonRecord} />}
+
+      <p className="border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
+        {RISK_META[prediction.level].action} This forecast is an estimate. For
+        evacuation orders, follow NDMA and your provincial PDMA.
+      </p>
+    </div>
+  );
+}
