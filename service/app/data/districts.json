@@ -1,0 +1,644 @@
+{
+  "generated_by": "npm run districts:export",
+  "source": "lib/geography.ts",
+  "provinces": [
+    {
+      "id": "punjab",
+      "label": "Punjab"
+    },
+    {
+      "id": "sindh",
+      "label": "Sindh"
+    },
+    {
+      "id": "kp",
+      "label": "Khyber Pakhtunkhwa"
+    },
+    {
+      "id": "balochistan",
+      "label": "Balochistan"
+    },
+    {
+      "id": "ajk",
+      "label": "Azad Jammu and Kashmir"
+    },
+    {
+      "id": "gb",
+      "label": "Gilgit Baltistan"
+    },
+    {
+      "id": "ict",
+      "label": "Islamabad Capital Territory"
+    }
+  ],
+  "districts": [
+    {
+      "province": "punjab",
+      "name": "Rajanpur",
+      "lat": 29.104,
+      "lng": 70.33,
+      "river": "Indus",
+      "exposure": 0.92
+    },
+    {
+      "province": "punjab",
+      "name": "Dera Ghazi Khan",
+      "lat": 30.046,
+      "lng": 70.64,
+      "river": "Indus",
+      "exposure": 0.88
+    },
+    {
+      "province": "punjab",
+      "name": "Muzaffargarh",
+      "lat": 30.073,
+      "lng": 71.193,
+      "river": "Chenab and Indus",
+      "exposure": 0.9
+    },
+    {
+      "province": "punjab",
+      "name": "Layyah",
+      "lat": 30.961,
+      "lng": 70.939,
+      "river": "Indus",
+      "exposure": 0.82
+    },
+    {
+      "province": "punjab",
+      "name": "Bhakkar",
+      "lat": 31.633,
+      "lng": 71.066,
+      "river": "Indus",
+      "exposure": 0.78
+    },
+    {
+      "province": "punjab",
+      "name": "Mianwali",
+      "lat": 32.585,
+      "lng": 71.543,
+      "river": "Indus",
+      "exposure": 0.72
+    },
+    {
+      "province": "punjab",
+      "name": "Jhang",
+      "lat": 31.269,
+      "lng": 72.316,
+      "river": "Chenab and Jhelum",
+      "exposure": 0.8
+    },
+    {
+      "province": "punjab",
+      "name": "Multan",
+      "lat": 30.196,
+      "lng": 71.469,
+      "river": "Chenab",
+      "exposure": 0.7
+    },
+    {
+      "province": "punjab",
+      "name": "Bahawalpur",
+      "lat": 29.398,
+      "lng": 71.683,
+      "river": "Sutlej",
+      "exposure": 0.66
+    },
+    {
+      "province": "punjab",
+      "name": "Rahim Yar Khan",
+      "lat": 28.42,
+      "lng": 70.303,
+      "river": "Indus",
+      "exposure": 0.74
+    },
+    {
+      "province": "punjab",
+      "name": "Narowal",
+      "lat": 32.101,
+      "lng": 74.873,
+      "river": "Ravi",
+      "exposure": 0.68
+    },
+    {
+      "province": "punjab",
+      "name": "Sialkot",
+      "lat": 32.492,
+      "lng": 74.531,
+      "river": "Chenab",
+      "exposure": 0.64
+    },
+    {
+      "province": "punjab",
+      "name": "Kasur",
+      "lat": 31.118,
+      "lng": 74.451,
+      "river": "Sutlej",
+      "exposure": 0.62
+    },
+    {
+      "province": "punjab",
+      "name": "Chiniot",
+      "lat": 31.72,
+      "lng": 72.978,
+      "river": "Chenab",
+      "exposure": 0.6
+    },
+    {
+      "province": "punjab",
+      "name": "Sargodha",
+      "lat": 32.083,
+      "lng": 72.671,
+      "river": "Jhelum",
+      "exposure": 0.55
+    },
+    {
+      "province": "punjab",
+      "name": "Lahore",
+      "lat": 31.549,
+      "lng": 74.343,
+      "river": "Ravi",
+      "exposure": 0.52
+    },
+    {
+      "province": "punjab",
+      "name": "Faisalabad",
+      "lat": 31.418,
+      "lng": 73.079,
+      "river": "Chenab",
+      "exposure": 0.38
+    },
+    {
+      "province": "punjab",
+      "name": "Rawalpindi",
+      "lat": 33.598,
+      "lng": 73.044,
+      "river": "Soan",
+      "exposure": 0.34
+    },
+    {
+      "province": "sindh",
+      "name": "Dadu",
+      "lat": 26.732,
+      "lng": 67.777,
+      "river": "Indus and Manchar",
+      "exposure": 0.95
+    },
+    {
+      "province": "sindh",
+      "name": "Qambar Shahdadkot",
+      "lat": 27.523,
+      "lng": 67.982,
+      "river": "Indus",
+      "exposure": 0.92
+    },
+    {
+      "province": "sindh",
+      "name": "Jacobabad",
+      "lat": 28.282,
+      "lng": 68.438,
+      "river": "Indus",
+      "exposure": 0.9
+    },
+    {
+      "province": "sindh",
+      "name": "Kashmore",
+      "lat": 28.434,
+      "lng": 69.583,
+      "river": "Indus",
+      "exposure": 0.89
+    },
+    {
+      "province": "sindh",
+      "name": "Shikarpur",
+      "lat": 27.958,
+      "lng": 68.638,
+      "river": "Indus",
+      "exposure": 0.86
+    },
+    {
+      "province": "sindh",
+      "name": "Larkana",
+      "lat": 27.558,
+      "lng": 68.214,
+      "river": "Indus",
+      "exposure": 0.85
+    },
+    {
+      "province": "sindh",
+      "name": "Khairpur",
+      "lat": 27.529,
+      "lng": 68.759,
+      "river": "Indus",
+      "exposure": 0.8
+    },
+    {
+      "province": "sindh",
+      "name": "Sukkur",
+      "lat": 27.705,
+      "lng": 68.858,
+      "river": "Indus",
+      "exposure": 0.78
+    },
+    {
+      "province": "sindh",
+      "name": "Shaheed Benazirabad",
+      "lat": 26.244,
+      "lng": 68.41,
+      "river": "Indus",
+      "exposure": 0.76
+    },
+    {
+      "province": "sindh",
+      "name": "Badin",
+      "lat": 24.656,
+      "lng": 68.837,
+      "river": "Left Bank Outfall Drain",
+      "exposure": 0.84
+    },
+    {
+      "province": "sindh",
+      "name": "Thatta",
+      "lat": 24.747,
+      "lng": 67.924,
+      "river": "Indus delta",
+      "exposure": 0.82
+    },
+    {
+      "province": "sindh",
+      "name": "Sanghar",
+      "lat": 26.046,
+      "lng": 68.948,
+      "river": "Nara canal",
+      "exposure": 0.7
+    },
+    {
+      "province": "sindh",
+      "name": "Mirpur Khas",
+      "lat": 25.527,
+      "lng": 69.012,
+      "river": "Nara canal",
+      "exposure": 0.68
+    },
+    {
+      "province": "sindh",
+      "name": "Hyderabad",
+      "lat": 25.396,
+      "lng": 68.377,
+      "river": "Indus",
+      "exposure": 0.66
+    },
+    {
+      "province": "sindh",
+      "name": "Tharparkar",
+      "lat": 24.734,
+      "lng": 69.804,
+      "river": "Seasonal nullahs",
+      "exposure": 0.55
+    },
+    {
+      "province": "sindh",
+      "name": "Karachi",
+      "lat": 24.861,
+      "lng": 67.01,
+      "river": "Malir and Lyari",
+      "exposure": 0.48
+    },
+    {
+      "province": "kp",
+      "name": "Nowshera",
+      "lat": 34.016,
+      "lng": 71.981,
+      "river": "Kabul",
+      "exposure": 0.9
+    },
+    {
+      "province": "kp",
+      "name": "Charsadda",
+      "lat": 34.148,
+      "lng": 71.741,
+      "river": "Swat and Kabul",
+      "exposure": 0.88
+    },
+    {
+      "province": "kp",
+      "name": "Swat",
+      "lat": 34.777,
+      "lng": 72.36,
+      "river": "Swat",
+      "exposure": 0.86
+    },
+    {
+      "province": "kp",
+      "name": "Dera Ismail Khan",
+      "lat": 31.831,
+      "lng": 70.902,
+      "river": "Indus",
+      "exposure": 0.84
+    },
+    {
+      "province": "kp",
+      "name": "Kohistan",
+      "lat": 35.284,
+      "lng": 73.101,
+      "river": "Indus",
+      "exposure": 0.82
+    },
+    {
+      "province": "kp",
+      "name": "Shangla",
+      "lat": 34.851,
+      "lng": 72.651,
+      "river": "Hill torrents",
+      "exposure": 0.8
+    },
+    {
+      "province": "kp",
+      "name": "Dir Lower",
+      "lat": 34.833,
+      "lng": 71.844,
+      "river": "Panjkora",
+      "exposure": 0.78
+    },
+    {
+      "province": "kp",
+      "name": "Tank",
+      "lat": 32.216,
+      "lng": 70.383,
+      "river": "Gomal",
+      "exposure": 0.74
+    },
+    {
+      "province": "kp",
+      "name": "Chitral",
+      "lat": 35.852,
+      "lng": 71.786,
+      "river": "Chitral",
+      "exposure": 0.72
+    },
+    {
+      "province": "kp",
+      "name": "Peshawar",
+      "lat": 34.008,
+      "lng": 71.578,
+      "river": "Kabul",
+      "exposure": 0.62
+    },
+    {
+      "province": "kp",
+      "name": "Mardan",
+      "lat": 34.198,
+      "lng": 72.045,
+      "river": "Kalpani",
+      "exposure": 0.6
+    },
+    {
+      "province": "kp",
+      "name": "Mansehra",
+      "lat": 34.333,
+      "lng": 73.2,
+      "river": "Siran and Kunhar",
+      "exposure": 0.66
+    },
+    {
+      "province": "kp",
+      "name": "Bannu",
+      "lat": 32.986,
+      "lng": 70.604,
+      "river": "Kurram",
+      "exposure": 0.58
+    },
+    {
+      "province": "kp",
+      "name": "Abbottabad",
+      "lat": 34.149,
+      "lng": 73.216,
+      "river": "Dor",
+      "exposure": 0.44
+    },
+    {
+      "province": "kp",
+      "name": "Karak",
+      "lat": 33.117,
+      "lng": 71.094,
+      "river": "Seasonal nullahs",
+      "exposure": 0.36
+    },
+    {
+      "province": "balochistan",
+      "name": "Sohbatpur",
+      "lat": 28.512,
+      "lng": 68.548,
+      "river": "Indus spill",
+      "exposure": 0.94
+    },
+    {
+      "province": "balochistan",
+      "name": "Jaffarabad",
+      "lat": 28.302,
+      "lng": 68.302,
+      "river": "Indus spill",
+      "exposure": 0.92
+    },
+    {
+      "province": "balochistan",
+      "name": "Naseerabad",
+      "lat": 28.549,
+      "lng": 68.048,
+      "river": "Nari and Bolan",
+      "exposure": 0.9
+    },
+    {
+      "province": "balochistan",
+      "name": "Kachhi",
+      "lat": 29.472,
+      "lng": 67.646,
+      "river": "Bolan",
+      "exposure": 0.84
+    },
+    {
+      "province": "balochistan",
+      "name": "Sibi",
+      "lat": 29.545,
+      "lng": 67.877,
+      "river": "Nari",
+      "exposure": 0.8
+    },
+    {
+      "province": "balochistan",
+      "name": "Lasbela",
+      "lat": 25.802,
+      "lng": 66.621,
+      "river": "Porali and Hub",
+      "exposure": 0.78
+    },
+    {
+      "province": "balochistan",
+      "name": "Khuzdar",
+      "lat": 27.812,
+      "lng": 66.612,
+      "river": "Mula",
+      "exposure": 0.66
+    },
+    {
+      "province": "balochistan",
+      "name": "Awaran",
+      "lat": 26.457,
+      "lng": 65.231,
+      "river": "Hill torrents",
+      "exposure": 0.62
+    },
+    {
+      "province": "balochistan",
+      "name": "Kech",
+      "lat": 26.005,
+      "lng": 63.048,
+      "river": "Kech Kaur",
+      "exposure": 0.6
+    },
+    {
+      "province": "balochistan",
+      "name": "Zhob",
+      "lat": 31.341,
+      "lng": 69.449,
+      "river": "Zhob",
+      "exposure": 0.56
+    },
+    {
+      "province": "balochistan",
+      "name": "Loralai",
+      "lat": 30.372,
+      "lng": 68.599,
+      "river": "Anambar",
+      "exposure": 0.54
+    },
+    {
+      "province": "balochistan",
+      "name": "Nushki",
+      "lat": 29.549,
+      "lng": 66.023,
+      "river": "Seasonal nullahs",
+      "exposure": 0.4
+    },
+    {
+      "province": "balochistan",
+      "name": "Gwadar",
+      "lat": 25.126,
+      "lng": 62.325,
+      "river": "Coastal",
+      "exposure": 0.44
+    },
+    {
+      "province": "balochistan",
+      "name": "Quetta",
+      "lat": 30.183,
+      "lng": 66.997,
+      "river": "Urban nullahs",
+      "exposure": 0.36
+    },
+    {
+      "province": "ajk",
+      "name": "Neelum",
+      "lat": 34.583,
+      "lng": 73.905,
+      "river": "Neelum",
+      "exposure": 0.82
+    },
+    {
+      "province": "ajk",
+      "name": "Muzaffarabad",
+      "lat": 34.37,
+      "lng": 73.471,
+      "river": "Jhelum and Neelum",
+      "exposure": 0.78
+    },
+    {
+      "province": "ajk",
+      "name": "Bagh",
+      "lat": 33.979,
+      "lng": 73.771,
+      "river": "Mahl",
+      "exposure": 0.66
+    },
+    {
+      "province": "ajk",
+      "name": "Kotli",
+      "lat": 33.518,
+      "lng": 73.902,
+      "river": "Poonch",
+      "exposure": 0.62
+    },
+    {
+      "province": "ajk",
+      "name": "Mirpur",
+      "lat": 33.148,
+      "lng": 73.751,
+      "river": "Jhelum and Mangla",
+      "exposure": 0.54
+    },
+    {
+      "province": "gb",
+      "name": "Diamer",
+      "lat": 35.421,
+      "lng": 74.096,
+      "river": "Indus",
+      "exposure": 0.82
+    },
+    {
+      "province": "gb",
+      "name": "Hunza",
+      "lat": 36.316,
+      "lng": 74.652,
+      "river": "Hunza, glacial lakes",
+      "exposure": 0.8
+    },
+    {
+      "province": "gb",
+      "name": "Ghizer",
+      "lat": 36.171,
+      "lng": 73.762,
+      "river": "Ghizer, glacial lakes",
+      "exposure": 0.76
+    },
+    {
+      "province": "gb",
+      "name": "Gilgit",
+      "lat": 35.918,
+      "lng": 74.309,
+      "river": "Gilgit and Indus",
+      "exposure": 0.7
+    },
+    {
+      "province": "gb",
+      "name": "Astore",
+      "lat": 35.365,
+      "lng": 74.858,
+      "river": "Astore",
+      "exposure": 0.64
+    },
+    {
+      "province": "gb",
+      "name": "Skardu",
+      "lat": 35.298,
+      "lng": 75.633,
+      "river": "Indus",
+      "exposure": 0.6
+    },
+    {
+      "province": "gb",
+      "name": "Ghanche",
+      "lat": 35.15,
+      "lng": 76.334,
+      "river": "Shyok, glacial lakes",
+      "exposure": 0.58
+    },
+    {
+      "province": "ict",
+      "name": "Islamabad",
+      "lat": 33.684,
+      "lng": 73.048,
+      "river": "Korang and Nullah Lai",
+      "exposure": 0.48
+    }
+  ]
+}
