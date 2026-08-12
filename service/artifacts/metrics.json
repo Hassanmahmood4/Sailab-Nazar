@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-08-15T03:23:30+00:00",
+  "rows": {
+    "train": 405336,
+    "calibration": 81660,
+    "test": 81356
+  },
+  "split": {
+    "kind": "temporal",
+    "train_end": "2021-12-31",
+    "calibration_end": "2023-12-31"
+  },
+  "test": {
+    "base_rate": 0.0223,
+    "roc_auc": 0.9802,
+    "pr_auc": 0.5831,
+    "pr_auc_lift_over_base": 26.15,
+    "brier": 0.01321,
+    "brier_uncalibrated": 0.01317,
+    "brier_baseline_always_base_rate": 0.0218
+  },
+  "by_horizon": {
+    "24h": {
+      "n": 27220,
+      "base_rate": 0.00698,
+      "roc_auc": 0.9879,
+      "pr_auc": 0.3298,
+      "brier": 0.00538
+    },
+    "3d": {
+      "n": 27144,
+      "base_rate": 0.01905,
+      "roc_auc": 0.9828,
+      "pr_auc": 0.5869,
+      "brier": 0.01094
+    },
+    "7d": {
+      "n": 26992,
+      "base_rate": 0.04101,
+      "roc_auc": 0.968,
+      "pr_auc": 0.616,
+      "brier": 0.02339
+    }
+  },
+  "reliability": [
+    {
+      "bin": "0.0\u20130.1",
+      "n": 76445,
+      "mean_predicted": 0.0038,
+      "observed_rate": 0.0033
+    },
+    {
+      "bin": "0.1\u20130.2",
+      "n": 1405,
+      "mean_predicted": 0.1518,
+      "observed_rate": 0.1281
+    },
+    {
+      "bin": "0.2\u20130.3",
+      "n": 1258,
+      "mean_predicted": 0.2379,
+      "observed_rate": 0.2083
+    },
+    {
+      "bin": "0.3\u20130.4",
+      "n": 861,
+      "mean_predicted": 0.3424,
+      "observed_rate": 0.3008
+    },
+    {
+      "bin": "0.4\u20130.5",
+      "n": 202,
+      "mean_predicted": 0.4524,
+      "observed_rate": 0.4257
+    },
+    {
+      "bin": "0.5\u20130.6",
+      "n": 545,
+      "mean_predicted": 0.5542,
+      "observed_rate": 0.5083
+    },
+    {
+      "bin": "0.6\u20130.7",
+      "n": 181,
+      "mean_predicted": 0.605,
+      "observed_rate": 0.5856
+    },
+    {
+      "bin": "0.7\u20130.8",
+      "n": 130,
+      "mean_predicted": 0.7681,
+      "observed_rate": 0.7462
+    },
+    {
+      "bin": "0.8\u20130.9",
+      "n": 157,
+      "mean_predicted": 0.8406,
+      "observed_rate": 0.8344
+    },
+    {
+      "bin": "0.9\u20131.0",
+      "n": 172,
+      "mean_predicted": 0.9393,
+      "observed_rate": 0.9477
+    }
+  ],
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.4.6"
+  },
+  "permutation_importance": [
+    {
+      "feature": "rain_upstream_7d_mm",
+      "mean_drop_in_pr_auc": 0.34051,
+      "std": 0.00889
+    },
+    {
+      "feature": "rain_forecast_mm",
+      "mean_drop_in_pr_auc": 0.22,
+      "std": 0.011
+    },
+    {
+      "feature": "soil_saturation",
+      "mean_drop_in_pr_auc": 0.21667,
+      "std": 0.01653
+    },
+    {
+      "feature": "exposure",
+      "mean_drop_in_pr_auc": 0.14362,
+      "std": 0.00761
+    },
+    {
+      "feature": "season_weight",
+      "mean_drop_in_pr_auc": 0.14121,
+      "std": 0.01125
+    },
+    {
+      "feature": "stage_rise_3d_m",
+      "mean_drop_in_pr_auc": 0.04944,
+      "std": 0.00142
+    },
+    {
+      "feature": "horizon_days",
+      "mean_drop_in_pr_auc": 0.04459,
+      "std": 0.00686
+    },
+    {
+      "feature": "stage_ratio",
+      "mean_drop_in_pr_auc": 0.03612,
+      "std": 0.00646
+    },
+    {
+      "feature": "rain_district_7d_mm",
+      "mean_drop_in_pr_auc": 0.02616,
+      "std": 0.00636
+    },
+    {
+      "feature": "heavy_rain_now",
+      "mean_drop_in_pr_auc": 0.00124,
+      "std": 0.00042
+    }
+  ]
+}
