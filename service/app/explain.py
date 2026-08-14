@@ -37,3 +37,25 @@ here, because "the river has risen 0.5 m — lowers risk" reads as a bug to
 someone who did not see the interaction. A dropped line costs less trust
 than a line that appears to contradict itself.
 """
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+import numpy as np
+
+from .districts import District
+from .features import FEATURES, FeatureRow
+from .providers import Observation
+
+# Below this, a factor is noise and listing it would imply a precision the
+# model does not have.
+MIN_ABS_CONTRIBUTION = 0.004
+
+MAX_FACTORS = 4
+
+# Every feature is monotone in risk: a larger value can only mean more
+# danger, never less. Used to drop attributions whose sign disagrees with
+# the reading — see the module docstring for why those are suppressed.
+RISK_INCREASING: frozenset[str] = frozenset(FEATURES)
