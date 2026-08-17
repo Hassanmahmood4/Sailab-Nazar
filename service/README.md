@@ -118,3 +118,110 @@ observed on the test years:
 
 Full table and permutation importances in `artifacts/metrics.json`, also
 served at `GET /metrics`.
+
+### What the model leans on
+
+Permutation importance on held-out data, as a drop in PR AUC:
+
+```
+rain_upstream_7d_mm   0.372     season_weight       0.222
+rain_forecast_mm      0.172     exposure            0.136
+soil_saturation       0.119     stage_ratio         0.051
+horizon_days          0.043     stage_rise_3d_m     0.033
+rain_district_7d_mm   0.022     heavy_rain_now      0.000
+```
+
+Rain over the catchment upstream dominates, which is correct for this
+river system: what floods Dadu fell over Punjab days earlier. Rain over
+the district itself scores near zero — not because it does not matter, but
+because it is highly correlated with the catchment total, and permutation
+importance splits credit poorly between correlated inputs.
+
+`heavy_rain_now` earns nothing. It is kept because it is the one input a
+reader can supply from their own window, and under the monotone constraint
+it can only ever raise the answer.
+
+### Explanations
+
+The interface promises a level never ships alone, so the factors beside it
+are derived from the model rather than written by hand — hand-written
+thresholds would eventually disagree with the number they sit next to.
+
+For each feature, `explain.py` replaces that one value with the training
+median and re-scores:
+
+```
+contribution(f) = p(actual) − p(actual with f at its median)
+```
+
+One extra prediction per feature, no extra dependency. It is a one-at-a-
+time ablation, so it attributes a shared interaction to whichever feature
+is removed rather than splitting it the way Shapley values would; swap in
+`shap`'s `TreeExplainer` if exact attribution ever matters more than
+latency.
+
+The top four contributions become sentences. Phrasing is chosen against
+the same median, so wording and direction cannot contradict each other —
+"90 mm of rain fell" can never carry a *lowers risk* tag.
+
+---
+
+## The seasonal model — the one trained on observations
+
+`/predict` runs the simulated hydrology above. `/history/{province}/{district}`
+does not. It is fitted on two real sources and answers a different question.
+
+|  | `/predict` | `/history` |
+|---|---|---|
+| Question | crosses flood stage in 1/3/7 days | records a major flood across a monsoon |
+| Features | simulated daily hydrology | **NASA POWER rainfall, 1981–2025, all 76 districts** |
+| Labels | simulated crossings | **NDMA / PDNA damage record, 2010–2025** |
+| Model | 516-tree gradient boosting, isotonic | logistic regression, 4 coefficients |
+| Rows | 406,000 | 1,216 district-seasons, 24 positive |
+
+Rebuild it end to end:
+
+```bash
+python -m training.fetch_rainfall     # 76 API calls, ~4 min, cached
+python -m training.build_rainfall     # writes artifacts/season_panel.csv
+python -m training.train_seasonal     # writes artifacts/seasonal_model.joblib
+```
+
+`fetch_rainfall` goes to the NASA POWER API directly rather than using a
+packaged rainfall dataset, which buys all 76 districts at the coordinates
+already in `lib/geography.ts` instead of the dozen-odd stations a published
+file happens to carry — and a rebuild path that depends on no file being
+handed around.
+
+### The panel
+
+One row per district per monsoon, 2010–2025. **1981–2009 is climatology
+only**: those seasons carry no labels, and scoring them as "no flood" would
+be false — 1992 and 2003 both flooded districts in this list. They exist to
+say what a normal monsoon is *for each district*, so 300 mm reads as a
+deluge in Jacobabad and an ordinary July in Mingora.
+
+The separation is visible in the data. Averaged over the panel:
+
+| | flooded seasons | the rest |
+|---|---|---|
+| Monsoon total | 577 mm | 295 mm |
+| Heaviest 3 days | 147 mm | 67 mm |
+| Monsoon z against own normal | 9.3 | 1.8 |
+
+### Four inputs
+
+```
+monsoon_ratio    season total against the district's 1981–2009 normal
+basin_z          how wet the whole river system ran that season
+exposure         floodplain exposure of the district
+prior_events     recorded floods in earlier seasons only
+```
+
+`basin_z` is the feature that sees a riverine flood coming. Muzaffargarh
+flooded in 2010 on an *ordinary* local monsoon — z of 0.17 — because the
+water fell over Punjab. A district-only view cannot predict that; the basin
+aggregate can.
+
+`prior_events` counts strictly earlier seasons, so no row sees its own
+outcome.
