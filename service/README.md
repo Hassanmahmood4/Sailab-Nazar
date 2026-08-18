@@ -225,3 +225,109 @@ aggregate can.
 
 `prior_events` counts strictly earlier seasons, so no row sees its own
 outcome.
+
+### Leave-one-season-out, 2010–2025
+
+| | value |
+|---|---|
+| Base rate | 1.97% (24 of 1,216) |
+| ROC AUC | 0.757 |
+| PR AUC | 0.164 — **8.3× the base rate** |
+| Brier | 0.0182, against 0.0193 for the base rate |
+
+At the best-F1 threshold (0.107): 97.1% accurate, precision 0.28, recall
+0.29. Note that answering "no flood" every time scores **98.0%** — which is
+why accuracy is reported and then ignored.
+
+### The model that scores better and is not shipped
+
+Fitting on `rainfall_anomaly_pct` from the NDMA national table instead of
+measured rainfall gives ROC 0.943 and PR AUC 0.326 — twice as good on
+paper. It is recorded in `artifacts/seasonal_metrics.json` as a reference
+line and deliberately not deployed, for one reason: that figure is
+published *after* a season, in the same NDMA tables the labels come from.
+You cannot obtain it for a monsoon that has not been written up yet, so a
+model built on it cannot forecast. Measured rainfall is available daily.
+
+### What this number is not
+
+- **Presence-only labels.** The record lists floods that caused reportable
+  damage. A district-season absent from it is scored "no recorded major
+  flood", which is not "no flood". Small events sit in the negative class,
+  so the percentages are a floor.
+- **Four event years.** 2010, 2011, 2022 and 2025 carry every positive.
+  Forty-five years of rainfall give the features range; the label variance
+  does not come from forty-five independent years.
+- **A seasonal answer.** The labels say which *year* a district flooded,
+  not which day. Nothing here forecasts the next three days.
+
+## API
+
+`GET /health` — model state, district count, and where readings come from.
+Never fails; a service that cannot load its model reports `degraded` and
+says why.
+
+`GET /districts` — the coverage table, exported from `lib/geography.ts`.
+
+`GET /metrics` — held-out metrics for the loaded model.
+
+`GET /history/{province}/{district}` — seasonal likelihood from observed
+rainfall, the seasons that district is on record as having flooded, and the
+rainfall of its median and wettest monsoons. `503` when the seasonal bundle
+has not been trained; `/predict` is unaffected.
+
+`POST /predict`
+
+```json
+{ "province": "sindh", "district": "Dadu", "horizon": "3d", "heavy_rain_now": false }
+```
+
+```json
+{
+  "probability": 54.4,
+  "river_stage_m": 5.1,
+  "flood_stage_m": 6.4,
+  "factors": [
+    { "text": "The ground is already 52% saturated, so new rain runs off instead of soaking in",
+      "direction": "raises", "weight": 1.0 }
+  ],
+  "rainfall": [{ "day": "2026-08-09", "mm": 12.4, "forecast": false }],
+  "issued_at": "2026-08-15T09:00:00+00:00",
+  "observations": "simulated",
+  "model_trained_at": "2026-08-15T02:45:01+00:00",
+  "horizon": "3d"
+}
+```
+
+Notes:
+
+- `probability` is 0–100 and clipped to (0.4, 99). Isotonic calibration
+  will happily return exactly 0 or 1 outside its fitted range, and no
+  flood forecast is entitled to that claim. The **level** is derived on the
+  frontend in `lib/risk.ts`, so the two sides cannot disagree on thresholds.
+- `factors` are user-facing sentences, at most four, heaviest first.
+- `rainfall` runs oldest first: seven observed days then the horizon.
+- `404` means no coverage for that district; the dashboard turns it into a
+  specific message suggesting a neighbour, so the status is load-bearing.
+- CORS defaults to `localhost:3000`. Set `ALLOWED_ORIGINS` in production.
+
+## Coverage
+
+`app/data/districts.json` is generated — regenerate with `npm run
+districts:export` from the repository root, never edit it by hand.
+`lib/geography.ts` is the source of truth, and a divergence would let the
+dashboard offer a district the model was never told about.
+
+## Layout
+
+```
+app/hydrology.py       the simulated process — read the caveat at the top
+app/features.py        the ten-feature contract, shared with training
+app/providers.py       where readings come from; the live-data seam
+app/explain.py         occlusion attribution → plain sentences
+app/model.py           bundle loading, with a feature-drift guard
+app/main.py            FastAPI app
+training/build_dataset.py
+training/train.py
+tests/test_service.py  contract tests, not accuracy tests
+```
