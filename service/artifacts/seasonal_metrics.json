@@ -1,0 +1,55 @@
+{
+  "model": "rainfall: season depth + basin",
+  "features": [
+    "monsoon_ratio",
+    "basin_z",
+    "exposure",
+    "prior_events"
+  ],
+  "rows": 1216,
+  "districts": 76,
+  "positives": 24,
+  "base_rate": 0.019736842105263157,
+  "validation": "leave-one-season-out over the labelled years",
+  "data": "NASA POWER daily rainfall 1981-2026 + NDMA/PDNA damage record 2010-2025",
+  "roc_auc": 0.7567813199105147,
+  "pr_auc": 0.1642827762524046,
+  "pr_auc_lift": 8.323660663455167,
+  "brier": 0.018230140580687854,
+  "brier_baseline": 0.01934729916897507,
+  "at_best_f1_threshold": {
+    "threshold": 0.1071,
+    "accuracy": 0.9712171052631579,
+    "accuracy_of_always_no": 0.9802631578947368,
+    "precision": 0.28,
+    "recall": 0.2916666666666667,
+    "f1": 0.2857142857142857,
+    "confusion": {
+      "tp": 7,
+      "fp": 18,
+      "fn": 17,
+      "tn": 1174
+    }
+  },
+  "coefficients": {
+    "monsoon_ratio": 0.2144,
+    "basin_z": 0.1691,
+    "exposure": 1.0586,
+    "prior_events": 0.1977
+  },
+  "reference_model": {
+    "name": "reference: NDMA anomaly (not obtainable in advance)",
+    "features": [
+      "log_ndma_anomaly",
+      "exposure",
+      "prior_events"
+    ],
+    "note": "Scores higher, but its input is published after the season it describes, in the same NDMA tables as the labels. Not shipped.",
+    "roc_auc": 0.9433550055928411,
+    "pr_auc": 0.32582143484037207,
+    "pr_auc_lift": 16.508286031912185,
+    "brier": 0.01624771235817998,
+    "brier_baseline": 0.01934729916897507
+  },
+  "trained_at": "2026-08-22T21:32:47+00:00"
+}
