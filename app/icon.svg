@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Sailab Nazar">
+  <rect width="32" height="32" fill="#EEF4F8"/>
+  <path d="M0 17c5-3 8 1 11 1s5-3 10-2 6 2 11 1v15H0z" fill="#4B9AD6"/>
+  <path d="M0 22c6-2 9 2 13 2s6-3 11-2 5 2 8 1v9H0z" fill="#14426D"/>
+  <rect x="14" y="4" width="3" height="26" fill="#F7FBFD"/>
+  <g fill="#14426D">
+    <rect x="17" y="8" width="5" height="1.6"/>
+    <rect x="17" y="13" width="3" height="1.6"/>
+    <rect x="17" y="18" width="5" height="1.6"/>
+    <rect x="17" y="23" width="3" height="1.6"/>
+  </g>
+</svg>
