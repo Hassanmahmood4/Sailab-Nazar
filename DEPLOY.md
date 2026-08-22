@@ -29,3 +29,54 @@ matter:
 Include every origin the site answers on — apex, `www`, and any preview
 domains. Health check path is `GET /health`; it never fails, and reports
 `degraded` with a reason if the model could not load.
+
+## 2. Frontend
+
+```bash
+npm ci
+npm run build
+npm start        # or deploy to any Next.js host
+```
+
+Environment, both read at **build** time — redeploy after changing either:
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Public base URL of the service, e.g. `https://sailab-nazar-service.onrender.com`. Unset means the local fallback model. |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin of the site. Drives metadata, `robots.txt`, `sitemap.xml`, and link previews. |
+
+On Vercel the defaults are correct: build `npm run build`, no root-directory
+override, `.vercelignore` keeps `service/` and `docs/` out of the upload.
+
+`NEXT_PUBLIC_API_URL` is also written into the `connect-src` directive of the
+Content-Security-Policy in `next.config.ts`, so the browser will refuse calls
+to a service that is not the configured one.
+
+## 3. After deploying
+
+- `GET /health` on the service returns `model_loaded: true`.
+- The dashboard returns a forecast for a district, and prints *model connected
+  · simulated readings* under the issue time. That line is correct until
+  `app/providers.py` is pointed at live IRSA and PMD feeds — the model is
+  trained on simulated hydrology, and every response says so.
+- `https://your-site/robots.txt` and `/sitemap.xml` name the deployed origin,
+  not the placeholder.
+
+## Retraining
+
+Not part of a deploy. Rebuild the dataset and model locally, commit the new
+artifacts, and redeploy the service image:
+
+```bash
+cd service
+pip install -r requirements-dev.txt
+python -m training.build_dataset && python -m training.train
+```
+
+The seasonal model rebuilds separately, and needs network access for the
+rainfall pull:
+
+```bash
+python -m training.fetch_rainfall && python -m training.build_rainfall
+python -m training.train_seasonal
+```
