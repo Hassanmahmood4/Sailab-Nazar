@@ -246,3 +246,64 @@ certainty. The **level** is derived on the frontend in `lib/risk.ts` — Low
 under 20, Medium 20–45, High 45–70, Severe 70+ — so the two sides cannot
 disagree about thresholds. A `404` means no coverage for that district and
 gets its own message; raw error text is never shown to a reader.
+
+## Design
+
+The reference object is a painted staff gauge standing in a river, read
+against a bleached sky. Light theme, committed — this is read in daylight,
+often outdoors. Flat planes and hairline rules do the work shadows would.
+Type is Archivo for signage-grade display and Martian Mono for anything
+measured, because mono marks "this is a reading".
+
+The hero is the one memorable element: an SVG gauge whose water rises
+toward the cursor and whose waterline label moves through *safe → rising →
+high risk*. It encodes a real level, not decoration.
+
+`PRODUCT.md` carries the strategy and the anti-references; `DESIGN.md`
+carries tokens, components and motion rules. Read those before changing
+anything visual.
+
+## Accessibility
+
+Target WCAG 2.2 AA, verified rather than assumed.
+
+- 4.5:1 for text under 24px, 3:1 for large text and UI marks.
+- Risk levels are encoded by name, by a 1–4 tick count, and by ordinal
+  position — never by hue alone, so they survive greyscale.
+- The hero gauge is a `role="slider"`: arrow keys and Page Up/Down move the
+  water, Home and End jump to resting and ceiling.
+- `prefers-reduced-motion` freezes the gauge mid-stage and drops the flood
+  intro entirely.
+- The map and the rainfall chart each carry a full text equivalent.
+
+## Deploying
+
+`DEPLOY.md` has the procedure. In short: the frontend is a static Next.js
+build needing `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL`; the service
+is one container from `service/Dockerfile` needing `ALLOWED_ORIGINS` set to
+the deployed frontend origin. A strict Content-Security-Policy, HSTS and
+frame-denial ship in `next.config.ts`.
+
+## Data and attribution
+
+| Source | Used for | Terms |
+|---|---|---|
+| [NASA POWER](https://power.larc.nasa.gov/) daily `PRECTOTCORR`, 1981–2025 | Rainfall behind the seasonal model | Freely available; NASA POWER asks to be acknowledged |
+| NDMA / PDNA / World Bank flood damage reporting, 2010–2025 | Labels for the seasonal model, and the flood record on screen | Compiled from published reports, in `service/data` |
+| CARTO basemaps | The district map on `/dashboard` | © OpenStreetMap contributors, © CARTO |
+
+Code is MIT licensed. **Forecasts are estimates, not warnings.** For
+evacuation orders and official alerts, follow the National Disaster
+Management Authority and the Pakistan Meteorological Department.
+
+## Known gaps
+
+- The daily forecaster runs on simulated hydrology. Only the seasonal model
+  is fitted on observations, and both say which they are.
+- The seasonal model rests on 24 recorded events across four years. More
+  labelled floods would move its metrics further than any modelling change.
+- Labels are presence-only: a district-season absent from the damage record
+  means no *reported* event, not no flood. The percentages are a floor.
+- District extent on the map is a 32 km circle around the headquarters,
+  pending GeoJSON boundaries.
+- The district list covers flood-relevant districts, not all 160+.
