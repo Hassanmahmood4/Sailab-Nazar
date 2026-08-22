@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/chrome/site-header";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -16,13 +17,11 @@ const martian = Martian_Mono({
   display: "swap",
 });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sailab-nazar.vercel.app";
-
 const DESCRIPTION =
   "Flood risk forecasts for every district in Pakistan, built from river gauge readings, rainfall, and terrain.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Sailab Nazar — flood risk by district, Pakistan",
     template: "%s · Sailab Nazar",
@@ -44,7 +43,7 @@ export const metadata: Metadata = {
     siteName: "Sailab Nazar",
     title: "Sailab Nazar — flood risk by district, Pakistan",
     description: DESCRIPTION,
-    url: SITE,
+    url: SITE_URL,
     locale: "en_PK",
   },
   twitter: {
