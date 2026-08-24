@@ -192,6 +192,9 @@ local model, so every state stays exercisable before the backend exists.
 Both models ship as tracked artifacts, so a fresh clone serves real
 predictions without retraining anything.
 
+Node 20.9 or newer is required; the frontend builds and typechecks on CI
+against Node 20.
+
 ## Project layout
 
 ```
