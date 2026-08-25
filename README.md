@@ -310,3 +310,5 @@ Management Authority and the Pakistan Meteorological Department.
 - District extent on the map is a 32 km circle around the headquarters,
   pending GeoJSON boundaries.
 - The district list covers flood-relevant districts, not all 160+.
+- Nothing is retrained on a schedule: both bundles are refreshed by hand and
+  committed, so a metric quoted here is the one the deployed service serves.
