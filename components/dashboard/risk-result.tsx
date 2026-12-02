@@ -1,9 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { RiskBadge } from "./risk-badge";
+import { formatChance, RiskBadge } from "./risk-badge";
 import { provinceLabel, type District } from "@/lib/geography";
-import { KIND_LABEL, RISK_META, type Prediction, type RiskLevel } from "@/lib/risk";
+import {
+  HORIZONS,
+  KIND_LABEL,
+  levelFor,
+  RISK_META,
+  type Prediction,
+  type RiskLevel,
+} from "@/lib/risk";
 
 // Recharts is the heaviest import on this route and nothing renders it
 // until a forecast comes back, so it is split out of the initial bundle.
@@ -31,6 +38,48 @@ const HORIZON_PROSE: Record<string, string> = {
   "3d": "the next 3 days",
   "7d": "the next 7 days",
 };
+
+/* ── Windows: the same question over 24 hours, 3 days and a week ──────── */
+
+function Windows({
+  chances,
+  selected,
+}: {
+  chances: Prediction["horizonProbabilities"];
+  selected: string;
+}) {
+  return (
+    <div className="rounded-[12px] border border-rule bg-bone-raised px-5 py-4">
+      <h3 className="text-[0.9375rem] font-bold tracking-tight">By window</h3>
+      <dl className="mt-3 grid grid-cols-3 gap-3">
+        {HORIZONS.map((h) => {
+          const p = chances[h.value];
+          const level = levelFor(p);
+          return (
+            <div
+              key={h.value}
+              className={`rounded-[8px] border px-3 py-2.5 ${
+                h.value === selected ? "border-ink" : "border-rule"
+              }`}
+            >
+              <dt className="mark">{h.label.replace("Next ", "")}</dt>
+              <dd className="readout mt-1 text-[1.25rem] leading-none font-medium">
+                {formatChance(p)}
+                <span className="text-[0.8125rem] text-ink-soft">%</span>
+              </dd>
+              <dd
+                className="mt-1 text-[0.75rem] font-semibold"
+                style={{ color: `var(${RISK_META[level].token})` }}
+              >
+                {level}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </div>
+  );
+}
 
 /* ── Factors ─────────────────────────────────────────────────────────── */
 
@@ -223,6 +272,7 @@ export function RiskResult({
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
+          <Windows chances={prediction.horizonProbabilities} selected={horizon} />
           <Factors factors={prediction.factors} level={prediction.level} />
         </div>
 
