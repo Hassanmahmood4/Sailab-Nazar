@@ -2,9 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { RiskBadge } from "./risk-badge";
-import { SeasonRecordPanel } from "./season-record";
 import { provinceLabel, type District } from "@/lib/geography";
-import type { SeasonRecord } from "@/lib/history";
 import { RISK_META, type Prediction, type RiskLevel } from "@/lib/risk";
 
 // Recharts is the heaviest import on this route and nothing renders it
@@ -216,12 +214,10 @@ export function RiskResult({
   prediction,
   district,
   horizon,
-  seasonRecord,
 }: {
   prediction: Prediction;
   district: District;
   horizon: string;
-  seasonRecord?: SeasonRecord | null;
 }) {
   const issued = new Date(prediction.issuedAt).toLocaleString("en-GB", {
     day: "numeric",
@@ -298,7 +294,6 @@ export function RiskResult({
 
       <RainfallTrend data={prediction.rainfall} districtName={district.name} />
 
-      {seasonRecord && <SeasonRecordPanel record={seasonRecord} />}
 
       <p className="border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
         {RISK_META[prediction.level].action} This forecast is an estimate. For
