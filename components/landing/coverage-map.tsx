@@ -1,30 +1,23 @@
-import { DISTRICTS, PROVINCES } from "@/lib/geography";
+import { DISTRICTS } from "@/lib/geography";
+import coverage from "@/lib/coverage.json";
 
 /**
- * Coverage. Every district the service carries, plotted at its real
- * headquarters coordinates — the same numbers the dashboard map centres
- * on. Not a screenshot of the map and not a decorative outline of the
- * country: the dot cloud traces the Indus basin on its own, because that
- * is where the districts are.
+ * Coverage. All 160 districts of Pakistan at their real outlines (OCHA
+ * boundaries), shaded by how often satellites saw each one flooded in
+ * July–September, 2015–2025 — the record the river model learned from.
+ * Outlines arrive already projected into SVG space from
+ * service/datasets/scripts/export_coverage.py, so the page ships paths,
+ * not GeoJSON, and nothing here needs a tile server.
  *
- * Dot area encodes floodplain exposure, so the plain reads as a risk
- * surface rather than a distribution of towns. Exposure is the same
- * baseline weight the local model uses.
- *
- * Static SVG, computed once on the server. Leaflet stays on /dashboard
- * where an interactive map is worth its weight.
+ * Static SVG, rendered on the server. Leaflet stays on /dashboard where an
+ * interactive map is worth its weight.
  */
 
-/* Equirectangular, corrected for longitude convergence at the mid
-   latitude so the country is not stretched east to west. */
+/* Must match export_coverage.py, which projects the outlines. */
 const LAT = { min: 23.6, max: 37.2 };
 const LNG = { min: 61.2, max: 77.4 };
-const MID_LAT_SCALE = Math.cos((((LAT.min + LAT.max) / 2) * Math.PI) / 180);
-
-const H = 512;
-const W = Math.round(
-  (H * (LNG.max - LNG.min) * MID_LAT_SCALE) / (LAT.max - LAT.min),
-);
+const W = coverage.width;
+const H = coverage.height;
 
 const x = (lng: number) => ((lng - LNG.min) / (LNG.max - LNG.min)) * W;
 const y = (lat: number) => ((LAT.max - lat) / (LAT.max - LAT.min)) * H;
@@ -32,11 +25,26 @@ const y = (lat: number) => ((LAT.max - lat) / (LAT.max - LAT.min)) * H;
 const PARALLELS = [25, 30, 35];
 const MERIDIANS = [65, 70, 75];
 
+/* Share of monsoon weeks seen flooded → fill. Never-seen districts stay on
+   the panel colour: satellites miss flash and city floods, and the
+   dashboard covers those from disaster records instead. */
+const BANDS = [
+  { min: 15, label: "15%+", opacity: 1 },
+  { min: 5, label: "5–15%", opacity: 0.62 },
+  { min: 0.05, label: "under 5%", opacity: 0.3 },
+] as const;
+
+function band(pct: number) {
+  return BANDS.find((b) => pct >= b.min);
+}
+
+const seen = coverage.districts.filter((d) => d.monsoon_pct >= 0.05).length;
+
 const SHOWS = [
   {
-    term: "Extent ring",
+    term: "Real outline",
     detail:
-      "The district drawn at its approximate reach, tinted by the level the model returned. Boundary polygons replace the ring once district GeoJSON ships.",
+      "The district's official boundary, filled in the colour of the level the model returned, and the map zooms to fit it. Karachi's six districts are drawn together.",
   },
   {
     term: "Marker and label",
@@ -44,9 +52,9 @@ const SHOWS = [
       "District name and risk level pinned to the headquarters point, readable without hovering.",
   },
   {
-    term: "Coordinates",
+    term: "No tile server",
     detail:
-      "Latitude and longitude in mono beside the panel, so the place you are reading about is unambiguous.",
+      "The outlines ship with the site, so the map needs no API key and nothing outside it can break.",
   },
   {
     term: "Text equivalent",
@@ -66,7 +74,7 @@ export function CoverageMap() {
         <figure className="lg:col-span-6">
           <div className="border border-ink bg-bone-raised">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule px-4 py-3">
-              <p className="mark">district coverage</p>
+              <p className="mark">all {coverage.districts.length} districts</p>
               <p className="readout text-[0.6875rem] text-ink-soft">
                 {LAT.min.toFixed(0)}°–{LAT.max.toFixed(0)}°N · {LNG.min.toFixed(0)}
                 °–{LNG.max.toFixed(0)}°E
@@ -78,7 +86,7 @@ export function CoverageMap() {
                 viewBox={`0 0 ${W} ${H}`}
                 className="h-auto w-full"
                 role="img"
-                aria-label={`Plot of the ${DISTRICTS.length} districts covered, positioned at their real coordinates across ${PROVINCES.length} provinces and territories. Dot size shows floodplain exposure; the largest sit along the Indus in Sindh and southern Punjab.`}
+                aria-label={`Map of Pakistan's ${coverage.districts.length} districts at their real outlines. ${seen} were seen flooded by satellite during the monsoon at least once in 2015–2025; the most often flooded lie along the Indus and its tributaries in Punjab and Sindh.`}
               >
                 {/* Graticule. Instrument furniture, not decoration: it
                     makes the plot readable as a projection. */}
@@ -89,6 +97,26 @@ export function CoverageMap() {
                   {MERIDIANS.map((lng) => (
                     <line key={lng} y1="0" y2={H} x1={x(lng)} x2={x(lng)} />
                   ))}
+                </g>
+                {/* District outlines, shaded by the monsoon flood record. */}
+                <g stroke="var(--color-rule-strong)" strokeWidth="0.5" strokeLinejoin="round">
+                  {coverage.districts.map((d) => {
+                    const b = band(d.monsoon_pct);
+                    return (
+                      <path
+                        key={d.pcode}
+                        d={d.d}
+                        fill={b ? "var(--color-river-deep)" : "var(--color-bone-raised)"}
+                        fillOpacity={b ? b.opacity : 1}
+                      >
+                        <title>
+                          {`${d.name}, ${d.province}: ${
+                            b ? `seen flooded in ${d.monsoon_pct}% of monsoon weeks` : "never seen flooded by satellite"
+                          }`}
+                        </title>
+                      </path>
+                    );
+                  })}
                 </g>
                 <g
                   className="readout"
@@ -108,45 +136,30 @@ export function CoverageMap() {
                   ))}
                 </g>
 
-                {/* Districts, least exposed first so the floodplain sits
-                    on top where the cloud is dense. */}
-                <g stroke="var(--color-bone-raised)" strokeWidth="0.75">
-                  {[...DISTRICTS]
-                    .sort((a, b) => a.exposure - b.exposure)
-                    .map((d) => (
-                      <circle
-                        key={`${d.province}-${d.name}`}
-                        cx={x(d.lng)}
-                        cy={y(d.lat)}
-                        r={2.4 + d.exposure * 3.4}
-                        fill="var(--color-river-deep)"
-                        fillOpacity={0.45 + d.exposure * 0.55}
-                      />
-                    ))}
-                </g>
               </svg>
             </div>
 
-            {/* Size legend. Exposure is encoded by area, so it needs a key. */}
+            {/* Shade legend. */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule px-4 py-3">
-              <p className="mark">floodplain exposure</p>
-              <div className="flex items-center gap-3">
-                {[0.35, 0.65, 0.95].map((e) => (
-                  <span key={e} className="flex items-center gap-1.5">
-                    <svg width="12" height="12" aria-hidden="true">
-                      <circle
-                        cx="6"
-                        cy="6"
-                        r={2.4 + e * 3.4}
-                        fill="var(--color-river-deep)"
-                        fillOpacity={0.45 + e * 0.55}
-                      />
-                    </svg>
-                    <span className="readout text-[0.6875rem] text-ink-soft">
-                      {e.toFixed(2)}
-                    </span>
+              <p className="mark">monsoon weeks seen flooded, 2015–2025</p>
+              <div className="flex flex-wrap items-center gap-3">
+                {[...BANDS].reverse().map((b) => (
+                  <span key={b.label} className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-2.5 w-3.5 rounded-[2px] border border-rule-strong"
+                      style={{ background: "var(--color-river-deep)", opacity: b.opacity }}
+                    />
+                    <span className="readout text-[0.6875rem] text-ink-soft">{b.label}</span>
                   </span>
                 ))}
+                <span className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2.5 w-3.5 rounded-[2px] border border-rule-strong bg-bone-raised"
+                  />
+                  <span className="readout text-[0.6875rem] text-ink-soft">never seen</span>
+                </span>
               </div>
             </div>
           </div>
@@ -155,15 +168,22 @@ export function CoverageMap() {
         {/* ── Copy ──────────────────────────────────────────────────── */}
         <div className="lg:col-span-5 lg:col-start-8">
           <h2 className="display text-[clamp(1.875rem,3.4vw,3rem)] font-extrabold">
-            Every district, at its real coordinates.
+            Every district, at its real outline.
           </h2>
 
           <p className="mt-5 max-w-[44ch] leading-relaxed text-ink-soft">
-            Pick a district on the dashboard and the map centres on that point,
-            rings its extent in the colour of the level it returned, and puts
-            the coordinates in mono beside it. It is there so you can see which
-            channel the district actually sits on — the answer itself is
-            written out in full next to it.
+            The model learned from all {coverage.districts.length} districts of
+            Pakistan; the dashboard offers the {DISTRICTS.length} where people
+            most need an answer. The shading is the record behind the river
+            model: how often satellites saw each district under water in the
+            monsoon. The pale ones are not safe — their floods are flash
+            floods and city flooding, which the dashboard reads from disaster
+            records instead.
+          </p>
+
+          <p className="mt-4 max-w-[44ch] leading-relaxed text-ink-soft">
+            Pick a district on the dashboard and its outline fills in the
+            colour of the level it returned.
           </p>
 
           <dl className="mt-9 border-t border-ink">
