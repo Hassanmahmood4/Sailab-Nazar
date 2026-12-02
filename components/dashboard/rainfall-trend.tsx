@@ -30,16 +30,16 @@ export function RainfallTrend({
   districtName: string;
 }) {
   const rows = data.map((d) => ({ ...d, label: label(d.day) }));
-  const firstForecast = rows.find((r) => r.forecast)?.label;
+  const firstAhead = rows.find((r) => r.ahead)?.label;
   const peak = Math.max(...rows.map((r) => r.mm));
 
   return (
     <section className="rounded-[12px] border border-rule bg-bone-raised">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-4">
         <h3 className="text-[0.9375rem] font-bold tracking-tight">
-          Rainfall, {districtName}
+          Typical rainfall, {districtName}
         </h3>
-        <p className="mark">millimetres per day · observed then forecast</p>
+        <p className="mark">mm per day · average for these dates, 2015–2025 · not a live forecast</p>
       </div>
 
       <div className="px-2 py-5 sm:px-4">
@@ -69,13 +69,13 @@ export function RainfallTrend({
                 axisLine={false}
                 allowDecimals={false}
               />
-              {firstForecast && (
+              {firstAhead && (
                 <ReferenceLine
-                  x={firstForecast}
+                  x={firstAhead}
                   stroke="var(--color-ink)"
                   strokeDasharray="3 4"
                   label={{
-                    value: "forecast",
+                    value: "window",
                     position: "insideTopRight",
                     fill: AXIS,
                     fontSize: 10,
@@ -96,8 +96,8 @@ export function RainfallTrend({
                 }}
                 labelStyle={{ color: "var(--color-ink-soft)" }}
                 formatter={(value: number, _n, item) => [
-                  `${value} mm${item?.payload?.forecast ? " forecast" : ""}`,
-                  "rainfall",
+                  `${value} mm${item?.payload?.ahead ? " · in the window" : ""}`,
+                  "typical rain",
                 ]}
               />
               <Bar dataKey="mm" radius={[2, 2, 0, 0]} maxBarSize={34} isAnimationActive={false}>
@@ -105,14 +105,14 @@ export function RainfallTrend({
                   <Cell
                     key={row.day}
                     fill={
-                      row.forecast
+                      row.ahead
                         ? "var(--color-river-wash)"
                         : row.mm >= peak && peak > 0
                           ? "var(--color-river-deep)"
                           : "var(--color-river)"
                     }
-                    stroke={row.forecast ? "var(--color-river-deep)" : "none"}
-                    strokeDasharray={row.forecast ? "2 2" : undefined}
+                    stroke={row.ahead ? "var(--color-river-deep)" : "none"}
+                    strokeDasharray={row.ahead ? "2 2" : undefined}
                   />
                 ))}
               </Bar>
@@ -123,9 +123,9 @@ export function RainfallTrend({
 
       {/* Text equivalent. The chart is never the only route to the number. */}
       <p className="sr-only">
-        Daily rainfall for {districtName}:{" "}
+        Typical daily rainfall for {districtName}:{" "}
         {rows
-          .map((r) => `${r.label}, ${r.mm} millimetres${r.forecast ? " forecast" : ""}`)
+          .map((r) => `${r.label}, ${r.mm} millimetres${r.ahead ? ", in the window" : ""}`)
           .join("; ")}
         .
       </p>

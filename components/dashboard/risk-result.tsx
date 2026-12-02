@@ -32,40 +32,6 @@ const HORIZON_PROSE: Record<string, string> = {
   "7d": "the next 7 days",
 };
 
-/* ── Stage strip: the hero's gauge, laid on its side ─────────────────── */
-
-function StageStrip({ stage, flood }: { stage: number; flood: number }) {
-  const pct = Math.min(100, (stage / flood) * 100);
-  return (
-    <div className="rounded-[12px] border border-rule bg-bone-raised px-5 py-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-[0.9375rem] font-bold tracking-tight">River stage</h3>
-        <p className="readout text-[0.8125rem] text-ink-soft">
-          {stage.toFixed(1)} m of {flood.toFixed(1)} m flood stage
-        </p>
-      </div>
-      <div className="relative mt-4 h-7 overflow-hidden rounded-[4px] border border-rule bg-bone-sunk">
-        <div
-          className="h-full bg-river transition-[width] duration-500 ease-[var(--ease-out-quart)]"
-          style={{ width: `${pct}%` }}
-        />
-        <div className="absolute inset-y-0 right-0 w-px bg-vermilion" />
-        {[25, 50, 75].map((t) => (
-          <div
-            key={t}
-            className="absolute inset-y-0 w-px bg-rule"
-            style={{ left: `${t}%` }}
-          />
-        ))}
-      </div>
-      <div className="mark mt-1.5 flex justify-between">
-        <span>0 m</span>
-        <span className="text-vermilion">flood stage</span>
-      </div>
-    </div>
-  );
-}
-
 /* ── Factors ─────────────────────────────────────────────────────────── */
 
 /**
@@ -240,21 +206,11 @@ export function RiskResult({
         </div>
         <p className="mark text-right">
           issued {issued}
-          {/* Three distinct claims, and the reader is entitled to know which
-              one they are looking at: no service at all, the trained model
-              scoring simulated feeds, or the trained model on live gauges. */}
-          {prediction.estimated ? (
+          {prediction.estimated && (
             <>
               <br />
               local estimate · service not connected
             </>
-          ) : (
-            prediction.observations === "simulated" && (
-              <>
-                <br />
-                model connected · simulated readings
-              </>
-            )
           )}
         </p>
       </header>
@@ -263,10 +219,6 @@ export function RiskResult({
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
-          <StageStrip
-            stage={prediction.riverStageM}
-            flood={prediction.floodStageM}
-          />
           <Factors factors={prediction.factors} level={prediction.level} />
         </div>
 
@@ -280,7 +232,7 @@ export function RiskResult({
             </p>
           </div>
           <div className="h-[300px] w-full lg:h-[calc(100%-3.75rem)] lg:min-h-[300px]">
-            <DistrictMap district={district} level={prediction.level} />
+<DistrictMap district={district} level={prediction.level} />
           </div>
           <p className="sr-only">
             Map showing {district.name} district in{" "}
@@ -293,7 +245,6 @@ export function RiskResult({
       </div>
 
       <RainfallTrend data={prediction.rainfall} districtName={district.name} />
-
 
       <p className="border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
         {RISK_META[prediction.level].action} This forecast is an estimate. For

@@ -65,25 +65,32 @@ export type Factor = {
   weight: number;
 };
 
+/** Which model gave the answer: satellite-mapped river and plains floods, or flash and city floods. */
+export type FloodKind = "river" | "flash";
+
+export const KIND_LABEL: Record<FloodKind, string> = {
+  river: "river and plains flooding",
+  flash: "flash and city flooding",
+};
+
 export type Prediction = {
   level: RiskLevel;
-  /** Probability of crossing flood stage inside the horizon, 0–100. */
+  /** Chance of flooding in the district inside the window, 0–100. */
   probability: number;
-  riverStageM: number;
-  floodStageM: number;
+  kind: FloodKind;
+  /** The same question for each window, so the reader can compare. */
+  horizonProbabilities: Record<Horizon, number>;
   factors: Factor[];
-  /** Observed rainfall for the past 7 days, oldest first. */
-  rainfall: { day: string; mm: number; forecast: boolean }[];
+  /** Typical rain (CHIRPS 2015–2025) for the week before the date, then the window ahead. */
+  rainfall: { day: string; mm: number; ahead: boolean }[];
+  /** Share of weeks satellites saw the district flooded, by month. null = never observed. */
+  floodMonths: { month: string; pct: number | null }[];
+  notes: string[];
+  /** The date the forecast is for. */
+  date: string;
   issuedAt: string;
   /** True when the answer came from the local fallback, not the service. */
   estimated: boolean;
-  /**
-   * Where the readings behind the forecast came from. The service reports
-   * this itself; a connected model scoring simulated feeds is not the same
-   * claim as a connected model scoring live gauges, and the interface says
-   * which one it is.
-   */
-  observations: "live" | "simulated";
 };
 
 /**
