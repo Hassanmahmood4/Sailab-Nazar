@@ -80,9 +80,14 @@ export type Prediction = {
   observations: "live" | "simulated";
 };
 
+/**
+ * Cut-offs sit low because floods are rare: across Pakistan about 2 in 100
+ * district-weeks see flooding, and even the worst districts in a wet August
+ * sit near 1 in 2. The service applies the same cut-offs.
+ */
 export function levelFor(probability: number): RiskLevel {
-  if (probability >= 70) return "Severe";
-  if (probability >= 45) return "High";
-  if (probability >= 20) return "Medium";
+  if (probability >= 35) return "Severe";
+  if (probability >= 15) return "High";
+  if (probability >= 5) return "Medium";
   return "Low";
 }
