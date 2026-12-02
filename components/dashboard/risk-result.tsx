@@ -39,6 +39,63 @@ const HORIZON_PROSE: Record<string, string> = {
   "7d": "the next 7 days",
 };
 
+/* ── Flood record: how often satellites saw the district flooded ─────── */
+
+function FloodRecord({
+  months,
+  date,
+}: {
+  months: Prediction["floodMonths"];
+  date: string;
+}) {
+  const current = new Date(`${date}T00:00:00Z`).getUTCMonth();
+  const peak = Math.max(1, ...months.map((m) => m.pct ?? 0));
+  const seen = months.some((m) => (m.pct ?? 0) > 0);
+
+  return (
+    <div className="rounded-[12px] border border-rule bg-bone-raised px-5 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="text-[0.9375rem] font-bold tracking-tight">Flood record</h3>
+        <p className="mark">share of weeks seen flooded by satellite, 2015–2025</p>
+      </div>
+      <div className="mt-4 flex h-16 items-end gap-1" aria-hidden="true">
+        {months.map((m, i) => (
+          <div key={m.month} className="flex h-full flex-1 flex-col justify-end">
+            <div
+              className="rounded-t-[2px]"
+              style={{
+                height: `${Math.max(2, ((m.pct ?? 0) / peak) * 100)}%`,
+                background:
+                  i === current ? "var(--color-river-deep)" : "var(--color-river)",
+                opacity: m.pct === null ? 0.25 : 1,
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mark mt-1.5 flex gap-1" aria-hidden="true">
+        {months.map((m, i) => (
+          <span
+            key={m.month}
+            className={`flex-1 text-center ${i === current ? "font-semibold text-ink" : ""}`}
+          >
+            {m.month[0]}
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-soft">
+        {seen
+          ? `Highest in ${months.reduce((a, b) => ((b.pct ?? 0) > (a.pct ?? 0) ? b : a)).month}: ${formatChance(peak)}% of weeks.`
+          : "Satellites never saw this district flooded. Flash and city floods are too brief or too narrow for them, so the chance above comes from disaster records instead."}
+      </p>
+      <p className="sr-only">
+        Share of weeks seen flooded, by month:{" "}
+        {months.map((m) => `${m.month} ${m.pct === null ? "no data" : `${m.pct}%`}`).join("; ")}.
+      </p>
+    </div>
+  );
+}
+
 /* ── Windows: the same question over 24 hours, 3 days and a week ──────── */
 
 function Windows({
@@ -273,6 +330,7 @@ export function RiskResult({
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
           <Windows chances={prediction.horizonProbabilities} selected={horizon} />
+          <FloodRecord months={prediction.floodMonths} date={prediction.date} />
           <Factors factors={prediction.factors} level={prediction.level} />
         </div>
 
