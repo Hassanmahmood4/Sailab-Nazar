@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { RiskBadge } from "./risk-badge";
 import { provinceLabel, type District } from "@/lib/geography";
-import { RISK_META, type Prediction, type RiskLevel } from "@/lib/risk";
+import { KIND_LABEL, RISK_META, type Prediction, type RiskLevel } from "@/lib/risk";
 
 // Recharts is the heaviest import on this route and nothing renders it
 // until a forecast comes back, so it is split out of the initial bundle.
@@ -215,7 +215,11 @@ export function RiskResult({
         </p>
       </header>
 
-      <RiskBadge level={prediction.level} probability={prediction.probability} />
+      <RiskBadge
+        level={prediction.level}
+        probability={prediction.probability}
+        kindLabel={KIND_LABEL[prediction.kind]}
+      />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">

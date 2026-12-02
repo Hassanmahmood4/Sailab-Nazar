@@ -20,9 +20,11 @@ export function formatChance(p: number): string {
 export function RiskBadge({
   level,
   probability,
+  kindLabel,
 }: {
   level: RiskLevel;
   probability: number;
+  kindLabel: string;
 }) {
   const meta = RISK_META[level];
   const color = `var(${meta.token})`;
@@ -31,7 +33,7 @@ export function RiskBadge({
     <div className="rounded-[12px] border border-rule bg-bone-raised p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mark">flood risk</p>
+          <p className="mark">flood risk · main risk: {kindLabel}</p>
           <p
             className="display mt-1 text-[clamp(2.25rem,6vw,3.25rem)] font-extrabold"
             style={{ color }}
@@ -45,8 +47,8 @@ export function RiskBadge({
             {formatChance(probability)}
             <span className="text-[0.9375rem] text-ink-soft">%</span>
           </p>
-          <p className="mark mt-1.5 max-w-[18ch] text-right">
-            chance of crossing flood stage
+          <p className="mark mt-1.5 max-w-[22ch] text-right">
+            chance of flooding in the district
           </p>
         </div>
       </div>
