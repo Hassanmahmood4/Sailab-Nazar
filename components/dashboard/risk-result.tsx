@@ -225,14 +225,14 @@ export function ResultEmpty() {
     <div className="rounded-[12px] border border-dashed border-rule-strong px-6 py-14 text-center">
       <p className="display text-[1.5rem] font-bold">Nothing selected yet</p>
       <p className="mx-auto mt-3 max-w-[46ch] leading-relaxed text-ink-soft">
-        Pick a province and district, choose how far ahead you want to look, and
-        the forecast appears here with the readings behind it.
+        Pick a province and district, a date, and how far ahead you want to
+        look. The chance of flooding appears here with the reasons behind it.
       </p>
       <dl className="mx-auto mt-8 grid max-w-[34rem] gap-x-8 gap-y-4 text-left sm:grid-cols-3">
         {[
           ["risk level", "with a probability"],
           ["contributing factors", "in plain language"],
-          ["rainfall and stage", "for the past week"],
+          ["typical rain and flood record", "for the district and season"],
         ].map(([k, v]) => (
           <div key={k} className="border-t border-rule pt-3">
             <dt className="text-[0.8125rem] font-semibold">{k}</dt>
@@ -291,11 +291,11 @@ export function RiskResult({
   district: District;
   horizon: string;
 }) {
-  const issued = new Date(prediction.issuedAt).toLocaleString("en-GB", {
+  const forDate = new Date(`${prediction.date}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
   });
 
   return (
@@ -311,13 +311,12 @@ export function RiskResult({
           </p>
         </div>
         <p className="mark text-right">
-          issued {issued}
-          {prediction.estimated && (
-            <>
-              <br />
-              local estimate · service not connected
-            </>
-          )}
+          from {forDate}
+          <br />
+          {/* The reader is entitled to know which claim they are looking at. */}
+          {prediction.estimated
+            ? "local estimate · service not connected"
+            : "trained model · satellite and disaster records"}
         </p>
       </header>
 
@@ -358,10 +357,16 @@ export function RiskResult({
 
       <RainfallTrend data={prediction.rainfall} districtName={district.name} />
 
-      <p className="border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
-        {RISK_META[prediction.level].action} This forecast is an estimate. For
-        evacuation orders, follow NDMA and your provincial PDMA.
-      </p>
+      <div className="space-y-1.5 border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
+        {prediction.notes.map((n) => (
+          <p key={n}>{n}</p>
+        ))}
+        <p>
+          The model knows the district, the season and whether heavy rain is
+          falling; it does not see today&apos;s river levels or weather forecast.
+          For evacuation orders, follow NDMA and your provincial PDMA.
+        </p>
+      </div>
     </div>
   );
 }
