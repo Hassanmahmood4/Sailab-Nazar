@@ -1,4 +1,3 @@
-# The frontend deploy does not need the Python service, the training
-# artifacts, or the document set.
+# The frontend deploy does not need the Python service or the document set.
 service/
 docs/

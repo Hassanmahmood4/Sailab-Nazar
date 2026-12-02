@@ -4,9 +4,6 @@ __pycache__/
 venv/
 .venv/
 tests/
-training/
-scripts/
-artifacts/dataset.parquet
 README.md
 Dockerfile
 .dockerignore

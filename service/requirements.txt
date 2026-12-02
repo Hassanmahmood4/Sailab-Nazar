@@ -1,5 +1,5 @@
 # Runtime only — what the deployed image needs to serve /predict.
-# scikit-learn is pinned to the minor that trained artifacts/model.joblib:
+# scikit-learn must match the minor the notebook trains with:
 # unpickling across minors is not guaranteed, and a silent load failure
 # would surface as a degraded service rather than a crash.
 fastapi>=0.115,<1.0
