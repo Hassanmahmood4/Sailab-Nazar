@@ -9,6 +9,7 @@ Endpoints:
     GET  /metrics     held-out test metrics written by training
     GET  /districts   the district coverage table
     POST /predict     score one row of features
+    POST /forecast    the dashboard's question: province, district, date, window, heavy rain
 
 The model is trained outside this repository (Colab / notebook) and copied
 in as ``artifacts/model.joblib``; see ``app/model.py`` for its format.
@@ -20,14 +21,25 @@ from __future__ import annotations
 import json
 import math
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import districts as coverage
+from . import forecast as fc
 from .model import ModelUnavailable, load
-from .schemas import HealthResponse, ModelResponse, PredictRequest, PredictResponse
+from .schemas import (
+    ForecastRequest,
+    ForecastResponse,
+    HealthResponse,
+    ModelResponse,
+    PredictRequest,
+    PredictResponse,
+)
+
+PAKISTAN = timezone(timedelta(hours=5))
 
 METRICS_PATH = Path(__file__).resolve().parents[1] / "artifacts" / "metrics.json"
 
@@ -166,3 +178,22 @@ def predict(request: PredictRequest) -> PredictResponse:
         data_source=bundle.data_source,
     )
 
+
+@app.post("/forecast", response_model=ForecastResponse)
+def forecast(request: ForecastRequest) -> ForecastResponse:
+    bundle = bundle_or_503()
+    when = request.date or datetime.now(PAKISTAN).date()
+    try:
+        result = fc.forecast(
+            bundle, request.province, request.district, request.horizon, request.heavy_rain_now, when
+        )
+    except fc.UnknownDistrict as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except fc.NotAFloodModel as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return ForecastResponse(
+        **result,
+        model=bundle.name,
+        model_trained_at=bundle.trained_at,
+        data_source=bundle.data_source,
+    )

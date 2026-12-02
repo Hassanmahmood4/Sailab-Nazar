@@ -28,7 +28,13 @@ Train with the same scikit-learn minor version as `requirements.txt`
 ## API
 
 `GET /health` · `GET /model` · `GET /metrics` · `GET /districts` ·
-`POST /predict` — see the API section of the repository README.
+`POST /forecast` · `POST /predict` — see the API section of the repository README.
+
+`/forecast` (in `app/forecast.py`) turns the dashboard form into features
+with the lookup tables saved in the model file, scores both models, and
+returns the higher. Dashboard districts that cover several official
+districts (Karachi, Chitral, Kohistan) get the average of their parts. A
+longer window never reports a lower chance than a shorter one.
 
 `/predict` explains each answer by occlusion: every feature in turn is set
 to its training median and the row re-scored; the difference, in
