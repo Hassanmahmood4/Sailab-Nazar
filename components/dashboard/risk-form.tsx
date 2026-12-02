@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -8,7 +8,12 @@ import {
   districtsIn,
   type ProvinceId,
 } from "@/lib/geography";
-import { HORIZONS, predictionInput, type PredictionInput } from "@/lib/risk";
+import {
+  HORIZONS,
+  predictionInput,
+  todayInPakistan,
+  type PredictionInput,
+} from "@/lib/risk";
 
 function Chevron() {
   return (
@@ -52,6 +57,7 @@ export function RiskForm({
     defaultValues: {
       province: "",
       district: "",
+      date: todayInPakistan(),
       horizon: "3d",
       heavyRainNow: false,
     },
@@ -62,8 +68,13 @@ export function RiskForm({
   const districts = districtsIn(province);
 
   // Province drives the district list; a stale district would submit a
-  // pairing the model has never seen.
+  // pairing the model has never seen. Clear it only when the province
+  // actually changes — not when the form's submitted state flips, which
+  // used to wipe the district right after every submit.
+  const lastProvince = useRef(province);
   useEffect(() => {
+    if (lastProvince.current === province) return;
+    lastProvince.current = province;
     setValue("district", "", { shouldValidate: isSubmitted });
   }, [province, setValue, isSubmitted]);
 
@@ -77,7 +88,7 @@ export function RiskForm({
         <h2 className="text-[1.0625rem] font-bold tracking-tight">
           Check flood risk
         </h2>
-        <p className="mark mt-1">district · horizon · conditions</p>
+        <p className="mark mt-1">district · date · horizon · conditions</p>
       </div>
 
       <div className="space-y-5 px-5 py-6">
@@ -156,6 +167,34 @@ export function RiskForm({
           )}
         </div>
 
+        {/* Date: today by default; any day of the year works, because the
+            model reads the season, not a live feed. */}
+        <div>
+          <label
+            htmlFor={`${uid}-date`}
+            className="mb-1.5 block text-[0.8125rem] font-semibold"
+          >
+            Date
+          </label>
+          <input
+            id={`${uid}-date`}
+            type="date"
+            className={selectClass.replace("appearance-none ", "").replace(" pr-9", "")}
+            aria-invalid={!!errors.date}
+            aria-describedby={errors.date ? `${uid}-date-err` : `${uid}-date-help`}
+            {...register("date")}
+          />
+          {errors.date ? (
+            <p id={`${uid}-date-err`} className="mt-1.5 text-[0.8125rem] text-vermilion">
+              {errors.date.message}
+            </p>
+          ) : (
+            <p id={`${uid}-date-help`} className="mark mt-1.5">
+              today by default · the window starts the day after
+            </p>
+          )}
+        </div>
+
         {/* Horizon: segmented, because the three options are one axis. */}
         <fieldset>
           <legend className="mb-1.5 text-[0.8125rem] font-semibold">
@@ -200,7 +239,7 @@ export function RiskForm({
               Heavy rain in your area right now
             </span>
             <span className="mark mt-0.5 block">
-              adds live conditions the model has not received yet
+              20 mm or more of rain today, which raises the chance
             </span>
           </span>
         </label>
@@ -212,7 +251,7 @@ export function RiskForm({
           disabled={pending}
           className="h-11 w-full rounded-[8px] border border-ink bg-ink text-[0.9375rem] font-semibold text-bone transition-colors duration-150 ease-[var(--ease-out-quart)] hover:bg-river-deep active:bg-river-deep disabled:cursor-wait disabled:border-rule-strong disabled:bg-bone-sunk disabled:text-ink-soft"
         >
-          {pending ? "Reading the gauges" : "Check flood risk"}
+          {pending ? "Checking the records" : "Check flood risk"}
         </button>
       </div>
     </form>

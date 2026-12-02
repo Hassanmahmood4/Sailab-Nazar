@@ -1,11 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { RiskBadge } from "./risk-badge";
-import { SeasonRecordPanel } from "./season-record";
+import { formatChance, RiskBadge } from "./risk-badge";
 import { provinceLabel, type District } from "@/lib/geography";
-import type { SeasonRecord } from "@/lib/history";
-import { RISK_META, type Prediction, type RiskLevel } from "@/lib/risk";
+import {
+  HORIZONS,
+  KIND_LABEL,
+  levelFor,
+  RISK_META,
+  type Prediction,
+  type RiskLevel,
+} from "@/lib/risk";
 
 // Recharts is the heaviest import on this route and nothing renders it
 // until a forecast comes back, so it is split out of the initial bundle.
@@ -34,36 +39,101 @@ const HORIZON_PROSE: Record<string, string> = {
   "7d": "the next 7 days",
 };
 
-/* ── Stage strip: the hero's gauge, laid on its side ─────────────────── */
+/* ── Flood record: how often satellites saw the district flooded ─────── */
 
-function StageStrip({ stage, flood }: { stage: number; flood: number }) {
-  const pct = Math.min(100, (stage / flood) * 100);
+function FloodRecord({
+  months,
+  date,
+}: {
+  months: Prediction["floodMonths"];
+  date: string;
+}) {
+  const current = new Date(`${date}T00:00:00Z`).getUTCMonth();
+  const peak = Math.max(1, ...months.map((m) => m.pct ?? 0));
+  const seen = months.some((m) => (m.pct ?? 0) > 0);
+
   return (
     <div className="rounded-[12px] border border-rule bg-bone-raised px-5 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-[0.9375rem] font-bold tracking-tight">River stage</h3>
-        <p className="readout text-[0.8125rem] text-ink-soft">
-          {stage.toFixed(1)} m of {flood.toFixed(1)} m flood stage
-        </p>
+        <h3 className="text-[0.9375rem] font-bold tracking-tight">Flood record</h3>
+        <p className="mark">share of weeks seen flooded by satellite, 2015–2025</p>
       </div>
-      <div className="relative mt-4 h-7 overflow-hidden rounded-[4px] border border-rule bg-bone-sunk">
-        <div
-          className="h-full bg-river transition-[width] duration-500 ease-[var(--ease-out-quart)]"
-          style={{ width: `${pct}%` }}
-        />
-        <div className="absolute inset-y-0 right-0 w-px bg-vermilion" />
-        {[25, 50, 75].map((t) => (
-          <div
-            key={t}
-            className="absolute inset-y-0 w-px bg-rule"
-            style={{ left: `${t}%` }}
-          />
+      <div className="mt-4 flex h-16 items-end gap-1" aria-hidden="true">
+        {months.map((m, i) => (
+          <div key={m.month} className="flex h-full flex-1 flex-col justify-end">
+            <div
+              className="rounded-t-[2px]"
+              style={{
+                height: `${Math.max(2, ((m.pct ?? 0) / peak) * 100)}%`,
+                background:
+                  i === current ? "var(--color-river-deep)" : "var(--color-river)",
+                opacity: m.pct === null ? 0.25 : 1,
+              }}
+            />
+          </div>
         ))}
       </div>
-      <div className="mark mt-1.5 flex justify-between">
-        <span>0 m</span>
-        <span className="text-vermilion">flood stage</span>
+      <div className="mark mt-1.5 flex gap-1" aria-hidden="true">
+        {months.map((m, i) => (
+          <span
+            key={m.month}
+            className={`flex-1 text-center ${i === current ? "font-semibold text-ink" : ""}`}
+          >
+            {m.month[0]}
+          </span>
+        ))}
       </div>
+      <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-soft">
+        {seen
+          ? `Highest in ${months.reduce((a, b) => ((b.pct ?? 0) > (a.pct ?? 0) ? b : a)).month}: ${formatChance(peak)}% of weeks.`
+          : "Satellites never saw this district flooded. Flash and city floods are too brief or too narrow for them, so the chance above comes from disaster records instead."}
+      </p>
+      <p className="sr-only">
+        Share of weeks seen flooded, by month:{" "}
+        {months.map((m) => `${m.month} ${m.pct === null ? "no data" : `${m.pct}%`}`).join("; ")}.
+      </p>
+    </div>
+  );
+}
+
+/* ── Windows: the same question over 24 hours, 3 days and a week ──────── */
+
+function Windows({
+  chances,
+  selected,
+}: {
+  chances: Prediction["horizonProbabilities"];
+  selected: string;
+}) {
+  return (
+    <div className="rounded-[12px] border border-rule bg-bone-raised px-5 py-4">
+      <h3 className="text-[0.9375rem] font-bold tracking-tight">By window</h3>
+      <dl className="mt-3 grid grid-cols-3 gap-3">
+        {HORIZONS.map((h) => {
+          const p = chances[h.value];
+          const level = levelFor(p);
+          return (
+            <div
+              key={h.value}
+              className={`rounded-[8px] border px-3 py-2.5 ${
+                h.value === selected ? "border-ink" : "border-rule"
+              }`}
+            >
+              <dt className="mark">{h.label.replace("Next ", "")}</dt>
+              <dd className="readout mt-1 text-[1.25rem] leading-none font-medium">
+                {formatChance(p)}
+                <span className="text-[0.8125rem] text-ink-soft">%</span>
+              </dd>
+              <dd
+                className="mt-1 text-[0.75rem] font-semibold"
+                style={{ color: `var(${RISK_META[level].token})` }}
+              >
+                {level}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </div>
   );
 }
@@ -155,14 +225,14 @@ export function ResultEmpty() {
     <div className="rounded-[12px] border border-dashed border-rule-strong px-6 py-14 text-center">
       <p className="display text-[1.5rem] font-bold">Nothing selected yet</p>
       <p className="mx-auto mt-3 max-w-[46ch] leading-relaxed text-ink-soft">
-        Pick a province and district, choose how far ahead you want to look, and
-        the forecast appears here with the readings behind it.
+        Pick a province and district, a date, and how far ahead you want to
+        look. The chance of flooding appears here with the reasons behind it.
       </p>
       <dl className="mx-auto mt-8 grid max-w-[34rem] gap-x-8 gap-y-4 text-left sm:grid-cols-3">
         {[
           ["risk level", "with a probability"],
           ["contributing factors", "in plain language"],
-          ["rainfall and stage", "for the past week"],
+          ["typical rain and flood record", "for the district and season"],
         ].map(([k, v]) => (
           <div key={k} className="border-t border-rule pt-3">
             <dt className="text-[0.8125rem] font-semibold">{k}</dt>
@@ -216,18 +286,16 @@ export function RiskResult({
   prediction,
   district,
   horizon,
-  seasonRecord,
 }: {
   prediction: Prediction;
   district: District;
   horizon: string;
-  seasonRecord?: SeasonRecord | null;
 }) {
-  const issued = new Date(prediction.issuedAt).toLocaleString("en-GB", {
+  const forDate = new Date(`${prediction.date}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
   });
 
   return (
@@ -243,34 +311,25 @@ export function RiskResult({
           </p>
         </div>
         <p className="mark text-right">
-          issued {issued}
-          {/* Three distinct claims, and the reader is entitled to know which
-              one they are looking at: no service at all, the trained model
-              scoring simulated feeds, or the trained model on live gauges. */}
-          {prediction.estimated ? (
-            <>
-              <br />
-              local estimate · service not connected
-            </>
-          ) : (
-            prediction.observations === "simulated" && (
-              <>
-                <br />
-                model connected · simulated readings
-              </>
-            )
-          )}
+          from {forDate}
+          <br />
+          {/* The reader is entitled to know which claim they are looking at. */}
+          {prediction.estimated
+            ? "local estimate · service not connected"
+            : "trained model · satellite and disaster records"}
         </p>
       </header>
 
-      <RiskBadge level={prediction.level} probability={prediction.probability} />
+      <RiskBadge
+        level={prediction.level}
+        probability={prediction.probability}
+        kindLabel={KIND_LABEL[prediction.kind]}
+      />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
-          <StageStrip
-            stage={prediction.riverStageM}
-            flood={prediction.floodStageM}
-          />
+          <Windows chances={prediction.horizonProbabilities} selected={horizon} />
+          <FloodRecord months={prediction.floodMonths} date={prediction.date} />
           <Factors factors={prediction.factors} level={prediction.level} />
         </div>
 
@@ -284,7 +343,11 @@ export function RiskResult({
             </p>
           </div>
           <div className="h-[300px] w-full lg:h-[calc(100%-3.75rem)] lg:min-h-[300px]">
-            <DistrictMap district={district} level={prediction.level} />
+            <DistrictMap
+              district={district}
+              level={prediction.level}
+              outlineNames={prediction.districts}
+            />
           </div>
           <p className="sr-only">
             Map showing {district.name} district in{" "}
@@ -298,12 +361,16 @@ export function RiskResult({
 
       <RainfallTrend data={prediction.rainfall} districtName={district.name} />
 
-      {seasonRecord && <SeasonRecordPanel record={seasonRecord} />}
-
-      <p className="border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
-        {RISK_META[prediction.level].action} This forecast is an estimate. For
-        evacuation orders, follow NDMA and your provincial PDMA.
-      </p>
+      <div className="space-y-1.5 border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-ink-soft">
+        {prediction.notes.map((n) => (
+          <p key={n}>{n}</p>
+        ))}
+        <p>
+          The model knows the district, the season and whether heavy rain is
+          falling; it does not see today&apos;s river levels or weather forecast.
+          For evacuation orders, follow NDMA and your provincial PDMA.
+        </p>
+      </div>
     </div>
   );
 }

@@ -7,8 +7,9 @@ deterministic model — so deploy them in either order.
 
 ## 1. Prediction service
 
-The image serves; it does not train. `artifacts/model.joblib` and
-`artifacts/metrics.json` are tracked, so a clone can be built directly.
+The image serves; it does not train. Copy the notebook's `model.joblib`
+into `service/artifacts/` before building; without it the service starts
+and reports `degraded`.
 
 ```bash
 cd service
@@ -24,7 +25,7 @@ matter:
 | Variable | Value | Why |
 |---|---|---|
 | `PORT` | injected by the host | The container binds `0.0.0.0:$PORT`. |
-| `ALLOWED_ORIGINS` | comma-separated origins of the deployed frontend | The dashboard calls `/predict` from the browser. An origin missing here fails as a CORS block, which the UI reports as "the forecast service did not respond". |
+| `ALLOWED_ORIGINS` | comma-separated origins of the deployed frontend | The dashboard calls `/forecast` from the browser. An origin missing here fails as a CORS block, which the UI reports as "the forecast service did not respond". |
 
 Include every origin the site answers on — apex, `www`, and any preview
 domains. Health check path is `GET /health`; it never fails, and reports
@@ -55,28 +56,13 @@ to a service that is not the configured one.
 ## 3. After deploying
 
 - `GET /health` on the service returns `model_loaded: true`.
-- The dashboard returns a forecast for a district, and prints *model connected
-  · simulated readings* under the issue time. That line is correct until
-  `app/providers.py` is pointed at live IRSA and PMD feeds — the model is
-  trained on simulated hydrology, and every response says so.
+- `GET /model` lists the features you trained on.
 - `https://your-site/robots.txt` and `/sitemap.xml` name the deployed origin,
   not the placeholder.
 
 ## Retraining
 
-Not part of a deploy. Rebuild the dataset and model locally, commit the new
-artifacts, and redeploy the service image:
-
-```bash
-cd service
-pip install -r requirements-dev.txt
-python -m training.build_dataset && python -m training.train
-```
-
-The seasonal model rebuilds separately, and needs network access for the
-rainfall pull:
-
-```bash
-python -m training.fetch_rainfall && python -m training.build_rainfall
-python -m training.train_seasonal
-```
+Not part of a deploy. Retrain in the notebook, replace
+`service/artifacts/model.joblib` (and `metrics.json` if the notebook writes
+one), and redeploy the service image. Keep the notebook's scikit-learn on
+the same minor version as `service/requirements.txt`.

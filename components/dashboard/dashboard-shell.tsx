@@ -10,7 +10,6 @@ import {
 } from "./risk-result";
 import { findDistrict, type District, type ProvinceId } from "@/lib/geography";
 import { predict, PredictionError } from "@/lib/predict";
-import { fetchSeasonRecord, type SeasonRecord } from "@/lib/history";
 import type { Prediction, PredictionInput } from "@/lib/risk";
 
 type State =
@@ -22,7 +21,6 @@ type State =
       prediction: Prediction;
       district: District;
       horizon: string;
-      seasonRecord: SeasonRecord | null;
     };
 
 export function DashboardShell() {
@@ -45,19 +43,12 @@ export function DashboardShell() {
     }
 
     try {
-      // The forecast is the answer; the seasonal record is context beside
-      // it. Fetched together, but a failure on the second one must never
-      // take the first one down — fetchSeasonRecord resolves to null.
-      const [prediction, seasonRecord] = await Promise.all([
-        predict(values),
-        fetchSeasonRecord(values.province, values.district),
-      ]);
+      const prediction = await predict(values);
       setState({
         kind: "done",
         prediction,
         district,
         horizon: values.horizon,
-        seasonRecord,
       });
       // On narrow screens the result sits below the fold after submit.
       if (window.matchMedia("(max-width: 1023px)").matches) {
@@ -103,7 +94,6 @@ export function DashboardShell() {
             prediction={state.prediction}
             district={state.district}
             horizon={state.horizon}
-            seasonRecord={state.seasonRecord}
           />
         )}
       </div>

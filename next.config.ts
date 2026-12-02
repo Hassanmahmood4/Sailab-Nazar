@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 /**
  * Production posture. The app ships no user accounts and no third-party
  * scripts, so the headers below are deliberately strict: the only remote
- * origins it needs are the CARTO basemap tiles behind the district map and
- * the prediction service named in NEXT_PUBLIC_API_URL.
+ * origin it needs is the prediction service named in NEXT_PUBLIC_API_URL.
+ * The district map draws its own outlines from public/districts.geojson.
  */
 
 const api = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -21,7 +21,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   // Next's inline bootstrap needs 'unsafe-inline' in the script slot.
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
-  "img-src 'self' data: blob: https://*.basemaps.cartocdn.com",
+  "img-src 'self' data: blob:",
   `connect-src 'self'${api ? ` ${api}` : ""}${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
   "font-src 'self' data:",
   "frame-ancestors 'none'",
