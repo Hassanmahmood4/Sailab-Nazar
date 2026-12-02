@@ -15,12 +15,17 @@ saved with ``joblib.dump`` in this shape:
         "metrics":     {...},                        # optional: held-out test metrics
     }
 
+Any other keys are kept in ``Bundle.extras``. The flood notebook adds two:
+``lookups`` (per-district tables that turn the dashboard form into features)
+and ``flash`` (a second model for flash and urban floods); see app/forecast.py.
+
 The order of ``features`` is the column order the model was fitted on.
 """
 
 from __future__ import annotations
 
 import os
+import warnings
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -30,6 +35,7 @@ import numpy as np
 
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "artifacts" / "model.joblib"
 REQUIRED_KEYS = ("model", "features", "medians")
+KNOWN_KEYS = {"model", "name", "features", "medians", "label", "trained_at", "data_source", "metrics"}
 
 
 class ModelUnavailable(RuntimeError):
@@ -52,6 +58,7 @@ class Bundle:
     trained_at: str
     data_source: str
     metrics: dict = field(default_factory=dict)
+    extras: dict = field(default_factory=dict)
 
     @property
     def feature_names(self) -> list[str]:
@@ -64,13 +71,20 @@ class Bundle:
         and the row re-scored. contribution = p(actual) - p(feature at median).
         One extra prediction per feature, batched into a single call.
         """
-        names = self.feature_names
-        base = np.array([values[n] for n in names], dtype=float)
-        rows = np.tile(base, (len(names) + 1, 1))
-        for i, name in enumerate(names):
-            rows[i + 1, i] = self.medians[name]
-        p = self.model.predict_proba(rows)[:, 1]
-        return float(p[0]), {n: float(p[0] - p[i + 1]) for i, n in enumerate(names)}
+        return occlusion(self.model, self.feature_names, self.medians, values)
+
+
+def occlusion(model, names: list[str], medians: dict[str, float], values: dict[str, float]):
+    """Probability, plus p(actual) - p(feature at its median) for each feature."""
+    base = np.array([values[n] for n in names], dtype=float)
+    rows = np.tile(base, (len(names) + 1, 1))
+    for i, name in enumerate(names):
+        rows[i + 1, i] = medians[name]
+    with warnings.catch_warnings():
+        # Fitted on a DataFrame, scored on an array in the same column order.
+        warnings.filterwarnings("ignore", message="X does not have valid feature names")
+        p = model.predict_proba(rows)[:, 1]
+    return float(p[0]), {n: float(p[0] - p[i + 1]) for i, n in enumerate(names)}
 
 
 def path() -> Path:
@@ -109,4 +123,5 @@ def load() -> Bundle:
         trained_at=raw.get("trained_at", "unknown"),
         data_source=raw.get("data_source", "unknown"),
         metrics=dict(raw.get("metrics", {})),
+        extras={k: v for k, v in raw.items() if k not in KNOWN_KEYS},
     )
