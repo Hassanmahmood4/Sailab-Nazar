@@ -139,3 +139,61 @@ def test_district_table_matches_the_frontend_export() -> None:
     assert find("punjab", "Dadu") is None, "province must be part of the key"
     assert all(0.0 <= d.exposure <= 1.0 for d in districts)
 
+
+# ── /forecast against the real trained model, when it is present ─────────
+
+REAL_MODEL = model_module.DEFAULT_PATH
+
+
+@pytest.fixture(scope="module")
+def real_client():
+    if not REAL_MODEL.exists():
+        pytest.skip("no trained model in service/artifacts")
+    mp = pytest.MonkeyPatch()
+    mp.setenv("MODEL_PATH", str(REAL_MODEL))
+    model_module.load.cache_clear()
+    yield TestClient(app)
+    mp.undo()
+    model_module.load.cache_clear()
+
+
+def test_forecast_answers_every_dashboard_district(real_client):
+    for d in all_districts():
+        r = real_client.post("/forecast", json={
+            "province": d.province, "district": d.name, "horizon": "3d",
+            "heavy_rain_now": True, "date": "2026-08-15",
+        })
+        assert r.status_code == 200, (d.name, r.text)
+        body = r.json()
+        assert 0 < body["probability"] <= 100, d.name
+        assert body["kind"] in ("river", "flash")
+
+
+def test_forecast_longer_window_never_lower_and_heavy_rain_never_lowers(real_client):
+    for d in all_districts()[::5]:
+        out = {}
+        for heavy in (False, True):
+            r = real_client.post("/forecast", json={
+                "province": d.province, "district": d.name, "horizon": "7d",
+                "heavy_rain_now": heavy, "date": "2026-07-20",
+            }).json()
+            hp = r["horizon_probabilities"]
+            assert hp["24h"] <= hp["3d"] <= hp["7d"], (d.name, hp)
+            out[heavy] = hp["7d"]
+        assert out[True] >= out[False], d.name
+
+
+def test_forecast_shape(real_client):
+    r = real_client.post("/forecast", json={
+        "province": "sindh", "district": "Jacobabad", "horizon": "7d", "heavy_rain_now": True, "date": "2026-08-20",
+    }).json()
+    assert r["level"] in ("Low", "Medium", "High", "Severe")
+    assert len(r["rainfall"]) == 7 + 7 and sum(x["ahead"] for x in r["rainfall"]) == 7
+    assert len(r["flood_months"]) == 12
+    assert 1 <= len(r["factors"]) <= 4
+    assert r["districts"] == ["Jacobabad"]
+
+
+def test_forecast_unknown_district_is_404(real_client):
+    r = real_client.post("/forecast", json={"province": "sindh", "district": "Atlantis", "horizon": "3d"})
+    assert r.status_code == 404
