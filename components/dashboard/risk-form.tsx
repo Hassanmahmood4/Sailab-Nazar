@@ -8,7 +8,12 @@ import {
   districtsIn,
   type ProvinceId,
 } from "@/lib/geography";
-import { HORIZONS, predictionInput, type PredictionInput } from "@/lib/risk";
+import {
+  HORIZONS,
+  predictionInput,
+  todayInPakistan,
+  type PredictionInput,
+} from "@/lib/risk";
 
 function Chevron() {
   return (
@@ -52,6 +57,7 @@ export function RiskForm({
     defaultValues: {
       province: "",
       district: "",
+      date: todayInPakistan(),
       horizon: "3d",
       heavyRainNow: false,
     },
@@ -77,7 +83,7 @@ export function RiskForm({
         <h2 className="text-[1.0625rem] font-bold tracking-tight">
           Check flood risk
         </h2>
-        <p className="mark mt-1">district · horizon · conditions</p>
+        <p className="mark mt-1">district · date · horizon · conditions</p>
       </div>
 
       <div className="space-y-5 px-5 py-6">
@@ -153,6 +159,34 @@ export function RiskForm({
                 {districts.length} districts covered
               </p>
             )
+          )}
+        </div>
+
+        {/* Date: today by default; any day of the year works, because the
+            model reads the season, not a live feed. */}
+        <div>
+          <label
+            htmlFor={`${uid}-date`}
+            className="mb-1.5 block text-[0.8125rem] font-semibold"
+          >
+            Date
+          </label>
+          <input
+            id={`${uid}-date`}
+            type="date"
+            className={selectClass.replace("appearance-none ", "").replace(" pr-9", "")}
+            aria-invalid={!!errors.date}
+            aria-describedby={errors.date ? `${uid}-date-err` : `${uid}-date-help`}
+            {...register("date")}
+          />
+          {errors.date ? (
+            <p id={`${uid}-date-err`} className="mt-1.5 text-[0.8125rem] text-vermilion">
+              {errors.date.message}
+            </p>
+          ) : (
+            <p id={`${uid}-date-help`} className="mark mt-1.5">
+              today by default · the window starts the day after
+            </p>
           )}
         </div>
 

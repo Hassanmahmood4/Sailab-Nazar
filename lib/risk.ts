@@ -39,9 +39,15 @@ export const RISK_META: Record<
 
 /* ── Request ────────────────────────────────────────────────────────── */
 
+/** Today in Pakistan (UTC+5), as yyyy-mm-dd. */
+export function todayInPakistan(): string {
+  return new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
+}
+
 export const predictionInput = z.object({
   province: z.string().min(1, "Pick a province first"),
   district: z.string().min(1, "Pick a district"),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
   horizon: z.enum(["24h", "3d", "7d"]),
   heavyRainNow: z.boolean(),
 });
