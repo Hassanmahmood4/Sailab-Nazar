@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date as Date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -57,3 +58,45 @@ class HealthResponse(BaseModel):
     districts: int
     detail: str | None = None
 
+
+class ForecastRequest(BaseModel):
+    province: str = Field(description="Province id as the dashboard sends it: punjab, sindh, kp, balochistan, ajk, gb, ict")
+    district: str
+    horizon: Literal["24h", "3d", "7d"]
+    heavy_rain_now: bool = False
+    date: Date | None = Field(default=None, description="Defaults to today in Pakistan")
+
+
+class FactorOut(BaseModel):
+    text: str
+    direction: Literal["raises", "lowers"]
+    weight: float
+    points: float
+    """Percentage points this factor moved the chance, versus a typical value."""
+
+
+class RainDay(BaseModel):
+    day: str
+    mm: float
+    ahead: bool
+
+
+class FloodMonth(BaseModel):
+    month: str
+    pct: float | None
+
+
+class ForecastResponse(BaseModel):
+    level: Literal["Low", "Medium", "High", "Severe"]
+    probability: float = Field(ge=0.0, le=100.0)
+    kind: Literal["river", "flash"]
+    horizon_probabilities: dict[str, float]
+    factors: list[FactorOut]
+    rainfall: list[RainDay]
+    flood_months: list[FloodMonth]
+    notes: list[str]
+    date: str
+    districts: list[str]
+    model: str
+    model_trained_at: str
+    data_source: str
