@@ -155,8 +155,8 @@ python -m pytest tests -q
 The service starts without a trained model too, and `/health` reports
 `degraded` until `artifacts/model.joblib` is in place.
 
-Node 20.9 or newer is required. CI builds and typechecks the frontend
-against Node 20.
+Node 24 is required (`engines` pins `24.x`, which Vercel follows). CI
+builds and typechecks the frontend on Node 24.
 
 ## Project layout
 
