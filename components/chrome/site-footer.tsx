@@ -35,9 +35,10 @@ const EXPLORE = [
 ];
 
 const SOURCES = [
-  { label: "river levels", value: "Indus River System Authority" },
-  { label: "rainfall", value: "Pakistan Meteorological Department" },
-  { label: "terrain", value: "Copernicus DEM, 30 m" },
+  { label: "satellite flood maps, 2015–2025", value: "Copernicus Global Flood Monitoring" },
+  { label: "daily rainfall", value: "CHIRPS v3, Climate Hazards Center" },
+  { label: "flood disasters", value: "EM-DAT, CRED / UCLouvain" },
+  { label: "district boundaries", value: "OCHA, via HDX" },
 ];
 
 /**

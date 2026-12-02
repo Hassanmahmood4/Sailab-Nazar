@@ -60,10 +60,11 @@ export function FloodRecord() {
             The water is measured. The warning is not.
           </h2>
           <p className="mt-5 max-w-[42ch] leading-relaxed text-ink-soft">
-            Pakistan has telemetered gauges on every barrage of the Indus system
-            and one of the densest rain-gauge networks in South Asia. The
-            readings exist. What has been missing is the last step: turning them
-            into an answer for one specific district, early enough to matter.
+            Satellites have mapped every flood in Pakistan since 2015, rainfall
+            is recorded daily on a 5 km grid, and every flood disaster is on
+            record. The data exists. What has been missing is the last step:
+            turning it into an answer for one specific district, early enough
+            to matter.
           </p>
           <p className="mark mt-6">
             figures as reported by ndma and un ocha

@@ -1,27 +1,27 @@
 /**
- * Pipeline. Three inputs on one baseline, then the output, which gets its
- * own full-width treatment so the sequence reads as convergence rather than
- * as four identical cards.
+ * Pipeline. The three records the models learned from, on one baseline,
+ * then the output, which gets its own full-width treatment so the sequence
+ * reads as convergence rather than as four identical cards.
  */
 
 const INPUTS = [
   {
     n: "01",
-    title: "River stage",
-    body: "Gauge readings from the Indus system barrages at Tarbela, Chashma, Taunsa, Guddu, Sukkur, and Kotri, plus the tributaries feeding each one.",
-    cadence: "every 3 hours",
+    title: "Satellite flood maps",
+    body: "Copernicus Global Flood Monitoring: every Sentinel-1 radar pass over Pakistan since 2015, about 74,000 scenes, reduced to how much of each district stood under water that day.",
+    cadence: "2015–2025 · teaches the river and plains model",
   },
   {
     n: "02",
     title: "Rainfall",
-    body: "Seven days of observed rain for the district and its upstream catchment, joined to the forecast window you ask for.",
-    cadence: "daily, 6-hourly during monsoon",
+    body: "CHIRPS v3 daily rainfall on a 5 km grid, averaged over each district. It marks heavy-rain days (20 mm or more) and gives the typical rain for any district and date.",
+    cadence: "daily · 2015–2025",
   },
   {
     n: "03",
-    title: "Terrain",
-    body: "Elevation, distance to the nearest channel, soil saturation, and where water actually stood in previous events.",
-    cadence: "static, revised yearly",
+    title: "Disaster records",
+    body: "EM-DAT, the international disaster database: 73 flood and wet-landslide disasters since 2001, naming 117 districts. It covers what radar cannot see — flash floods in valleys and water in city streets.",
+    cadence: "2001–2025 · teaches the flash and city model",
   },
 ];
 
@@ -34,11 +34,11 @@ export function HowItWorks() {
       <div className="mx-auto max-w-[1400px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 className="display max-w-[16ch] text-[clamp(1.875rem,3.4vw,3rem)] font-extrabold">
-            Three readings in, one answer out.
+            Three records in, one answer out.
           </h2>
           <p className="mark max-w-[30ch]">
-            no single input decides the result. the model weights them against
-            each other for the district you pick.
+            you give it a district, a date, a window and whether heavy rain is
+            falling. eleven years of what actually happened does the rest.
           </p>
         </div>
 
@@ -72,17 +72,24 @@ export function HowItWorks() {
                 Risk level, with its reasons attached
               </h3>
               <p className="mt-4 max-w-[44ch] text-[0.9375rem] leading-relaxed text-ink-soft">
-                A gradient-boosted model returns the probability that the
-                district crosses flood stage inside your horizon. That
-                probability becomes a level, and the inputs that pushed it
-                there become the plain-language lines shown next to it.
+                Two models answer at once. Gradient-boosted trees, trained on
+                the satellite record, give the chance of river and plains
+                flooding; a logistic regression, trained on disaster records,
+                gives the chance of flash and city flooding. The higher of the
+                two becomes the level, and the reasons that moved it are
+                written out beside it.
+              </p>
+              <p className="mt-3 max-w-[44ch] text-[0.875rem] leading-relaxed text-ink-soft">
+                Tested on 2024 and 2025, years it never saw; checked against
+                the TU Wien map of the 2022 flood and NDMA&apos;s district
+                records. Floods are rare, so the cut-offs sit low.
               </p>
             </div>
 
             <div className="lg:col-span-6 lg:col-start-7">
               <table className="w-full text-left">
                 <caption className="mark pb-3 text-left">
-                  how a probability becomes a level
+                  how a chance becomes a level
                 </caption>
                 <thead>
                   <tr className="border-y border-rule">
@@ -93,10 +100,10 @@ export function HowItWorks() {
                 </thead>
                 <tbody>
                   {[
-                    ["Low", "under 20%", "No action needed", "--color-risk-low"],
-                    ["Medium", "20 to 45%", "Watch the forecast", "--color-risk-medium"],
-                    ["High", "45 to 70%", "Prepare to move", "--color-risk-high"],
-                    ["Severe", "over 70%", "Move now", "--color-risk-severe"],
+                    ["Low", "under 5%", "No action needed", "--color-risk-low"],
+                    ["Medium", "5 to 15%", "Watch the forecast", "--color-risk-medium"],
+                    ["High", "15 to 35%", "Prepare to move", "--color-risk-high"],
+                    ["Severe", "35% and over", "Move now", "--color-risk-severe"],
                   ].map(([level, prob, meaning, token]) => (
                     <tr key={level} className="border-b border-rule">
                       <td className="py-3 text-[0.875rem] font-semibold">
