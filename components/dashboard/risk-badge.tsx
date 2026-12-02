@@ -10,6 +10,13 @@ import { RISK_META, type RiskLevel } from "@/lib/risk";
  * word, the ramp, and the tick count rather than from a coloured box, so
  * the page never changes its whole surface treatment to make a point.
  */
+/** Whole percent from 1% up; one decimal below that, never a bare 0. */
+export function formatChance(p: number): string {
+  if (p >= 1) return String(Math.round(p));
+  if (p >= 0.1) return p.toFixed(1);
+  return "<0.1";
+}
+
 export function RiskBadge({
   level,
   probability,
@@ -35,7 +42,7 @@ export function RiskBadge({
 
         <div className="text-right">
           <p className="readout text-[1.75rem] leading-none font-medium">
-            {probability < 1 ? "<1" : Math.round(probability)}
+            {formatChance(probability)}
             <span className="text-[0.9375rem] text-ink-soft">%</span>
           </p>
           <p className="mark mt-1.5 max-w-[18ch] text-right">
