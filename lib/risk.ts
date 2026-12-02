@@ -88,6 +88,8 @@ export type Prediction = {
   notes: string[];
   /** The date the forecast is for. */
   date: string;
+  /** Official (OCHA) district names behind the answer, for the map outline. Karachi has six. */
+  districts: string[];
   issuedAt: string;
   /** True when the answer came from the local fallback, not the service. */
   estimated: boolean;

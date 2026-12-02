@@ -343,7 +343,11 @@ export function RiskResult({
             </p>
           </div>
           <div className="h-[300px] w-full lg:h-[calc(100%-3.75rem)] lg:min-h-[300px]">
-<DistrictMap district={district} level={prediction.level} />
+            <DistrictMap
+              district={district}
+              level={prediction.level}
+              outlineNames={prediction.districts}
+            />
           </div>
           <p className="sr-only">
             Map showing {district.name} district in{" "}

@@ -47,6 +47,7 @@ type ForecastResponse = {
   flood_months: { month: string; pct: number | null }[];
   notes: string[];
   date: string;
+  districts: string[];
 };
 
 async function servicePredict(input: PredictionInput): Promise<Prediction> {
@@ -97,6 +98,7 @@ async function servicePredict(input: PredictionInput): Promise<Prediction> {
     floodMonths: r.flood_months,
     notes: r.notes,
     date: r.date,
+    districts: r.districts,
     issuedAt: new Date().toISOString(),
     estimated: false,
   };
@@ -173,6 +175,7 @@ function localPredict(input: PredictionInput): Promise<Prediction> {
           floodMonths: MONTHS.map((m, i) => ({ month: m, pct: Math.round(SEASON[i] * exposure * 100) / 10 })),
           notes: ["Local estimate: the forecast service is not connected, so this is a rough guide only."],
           date: input.date,
+          districts: [input.district],
           issuedAt: new Date().toISOString(),
           estimated: true,
         }),
