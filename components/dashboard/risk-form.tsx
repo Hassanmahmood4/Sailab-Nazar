@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -68,8 +68,13 @@ export function RiskForm({
   const districts = districtsIn(province);
 
   // Province drives the district list; a stale district would submit a
-  // pairing the model has never seen.
+  // pairing the model has never seen. Clear it only when the province
+  // actually changes — not when the form's submitted state flips, which
+  // used to wipe the district right after every submit.
+  const lastProvince = useRef(province);
   useEffect(() => {
+    if (lastProvince.current === province) return;
+    lastProvince.current = province;
     setValue("district", "", { shouldValidate: isSubmitted });
   }, [province, setValue, isSubmitted]);
 
