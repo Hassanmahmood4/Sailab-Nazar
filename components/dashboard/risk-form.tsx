@@ -239,7 +239,7 @@ export function RiskForm({
               Heavy rain in your area right now
             </span>
             <span className="mark mt-0.5 block">
-              adds live conditions the model has not received yet
+              20 mm or more of rain today, which raises the chance
             </span>
           </span>
         </label>
@@ -251,7 +251,7 @@ export function RiskForm({
           disabled={pending}
           className="h-11 w-full rounded-[8px] border border-ink bg-ink text-[0.9375rem] font-semibold text-bone transition-colors duration-150 ease-[var(--ease-out-quart)] hover:bg-river-deep active:bg-river-deep disabled:cursor-wait disabled:border-rule-strong disabled:bg-bone-sunk disabled:text-ink-soft"
         >
-          {pending ? "Reading the gauges" : "Check flood risk"}
+          {pending ? "Checking the records" : "Check flood risk"}
         </button>
       </div>
     </form>
