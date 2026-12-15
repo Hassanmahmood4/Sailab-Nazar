@@ -1,0 +1,14 @@
+# Upload only what the function needs. datasets/ is the local training
+# workspace (raw downloads, gigabytes) and never ships.
+datasets/
+tests/
+.pytest_cache/
+.venv/
+venv/
+__pycache__/
+Dockerfile
+.dockerignore
+.env*
+/data/
+requirements-dev.txt
+README.md
