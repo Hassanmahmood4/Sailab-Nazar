@@ -43,7 +43,7 @@ type ForecastResponse = {
   kind: FloodKind;
   horizon_probabilities: Record<Horizon, number>;
   factors: Factor[];
-  rainfall: { day: string; mm: number; ahead: boolean }[];
+  rainfall: { day: string; mm: number; ahead: boolean; source?: "recorded" | "weather" | "typical" }[];
   flood_months: { month: string; pct: number | null }[];
   notes: string[];
   date: string;
@@ -94,7 +94,8 @@ async function servicePredict(input: PredictionInput): Promise<Prediction> {
     kind: r.kind,
     horizonProbabilities: r.horizon_probabilities,
     factors: r.factors.map(({ text, direction, weight }) => ({ text, direction, weight })),
-    rainfall: r.rainfall,
+    // Older services send no source: their rain was always the seasonal average.
+    rainfall: r.rainfall.map((d) => ({ ...d, source: d.source ?? "typical" })),
     floodMonths: r.flood_months,
     notes: r.notes,
     date: r.date,
@@ -141,7 +142,12 @@ function localPredict(input: PredictionInput): Promise<Prediction> {
   for (let k = -6; k <= HORIZON_DAYS[input.horizon]; k++) {
     const d = new Date(when);
     d.setUTCDate(d.getUTCDate() + k);
-    rainfall.push({ day: d.toISOString().slice(0, 10), mm: TYPICAL_MM[d.getUTCMonth()], ahead: k > 0 });
+    rainfall.push({
+      day: d.toISOString().slice(0, 10),
+      mm: TYPICAL_MM[d.getUTCMonth()],
+      ahead: k > 0,
+      source: "typical",
+    });
   }
 
   const factors: Factor[] = [
