@@ -1,0 +1,98 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "files": [
+          "docs/diagrams/data-pipeline.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.286Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "files": [
+          "docs/diagrams/data-pipeline.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.308Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "files": [
+          "docs/diagrams/data-pipeline.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.330Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/diagrams/data-pipeline.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.352Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "docs/diagrams/data-pipeline.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.374Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "files": [
+          "docs/diagrams/forecast-flow.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.401Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "files": [
+          "docs/diagrams/forecast-flow.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.423Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "files": [
+          "docs/diagrams/forecast-flow.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.444Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/diagrams/forecast-flow.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.467Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "docs/diagrams/forecast-flow.html"
+        ],
+        "createdAt": "2026-12-02T19:40:32.488Z",
+        "reason": "diagram-design skill (user asked for it) mandates this type ramp, fonts and template eyebrow; README diagrams are exported to 1920px PNG"
+      }
+    ]
+  }
+}
