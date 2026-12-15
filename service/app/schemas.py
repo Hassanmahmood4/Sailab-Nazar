@@ -79,6 +79,8 @@ class RainDay(BaseModel):
     day: str
     mm: float
     ahead: bool
+    source: Literal["recorded", "weather", "typical"] = "typical"
+    """recorded: CHIRPS satellite rainfall · weather: Open-Meteo observations or forecast · typical: seasonal average"""
 
 
 class FloodMonth(BaseModel):

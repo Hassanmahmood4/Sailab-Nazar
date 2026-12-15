@@ -73,6 +73,9 @@ export const KIND_LABEL: Record<FloodKind, string> = {
   flash: "flash and city flooding",
 };
 
+/** recorded: CHIRPS satellite rainfall · weather: Open-Meteo observations or forecast · typical: seasonal average. */
+export type RainSource = "recorded" | "weather" | "typical";
+
 export type Prediction = {
   level: RiskLevel;
   /** Chance of flooding in the district inside the window, 0–100. */
@@ -81,8 +84,8 @@ export type Prediction = {
   /** The same question for each window, so the reader can compare. */
   horizonProbabilities: Record<Horizon, number>;
   factors: Factor[];
-  /** Typical rain (CHIRPS 2015–2025) for the week before the date, then the window ahead. */
-  rainfall: { day: string; mm: number; ahead: boolean }[];
+  /** Rain for the week before the date, then the window ahead, with where each day's figure came from. */
+  rainfall: { day: string; mm: number; ahead: boolean; source: RainSource }[];
   /** Share of weeks satellites saw the district flooded, by month. null = never observed. */
   floodMonths: { month: string; pct: number | null }[];
   notes: string[];

@@ -232,7 +232,7 @@ export function ResultEmpty() {
         {[
           ["risk level", "with a probability"],
           ["contributing factors", "in plain language"],
-          ["typical rain and flood record", "for the district and season"],
+          ["rainfall and flood record", "for the district and the dates"],
         ].map(([k, v]) => (
           <div key={k} className="border-t border-rule pt-3">
             <dt className="text-[0.8125rem] font-semibold">{k}</dt>
