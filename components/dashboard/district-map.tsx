@@ -27,6 +27,22 @@ function loadBoundaries() {
   return boundaries;
 }
 
+/* Rivers already cut to each district's outline (public/rivers.geojson, from
+   HydroRIVERS via service/datasets/scripts/export_rivers.py), so only the
+   rivers crossing the picked district are drawn. Context, not a reading:
+   the model does not see rivers, so no names, flows or tooltips. */
+let rivers: Promise<FeatureCollection> | null = null;
+function loadRivers() {
+  rivers ??= fetch("/rivers.geojson").then((r) => {
+    if (!r.ok) throw new Error(`rivers.geojson: ${r.status}`);
+    return r.json();
+  });
+  return rivers;
+}
+
+/** Line weight by size class: 1 small, 2 river, 3 main stem (Indus, Chenab…). */
+const RIVER_WEIGHT: Record<number, number> = { 1: 1.2, 2: 2, 3: 3.2 };
+
 /** Fit the view to the selected district, or centre on its point when the outline is unknown. */
 function FitTo({ bounds, center }: { bounds: L.LatLngBounds | null; center: [number, number] }) {
   const map = useMap();
@@ -51,9 +67,12 @@ export default function DistrictMap({
   const center = useMemo<[number, number]>(() => [district.lat, district.lng], [district]);
   const [data, setData] = useState<FeatureCollection | null>(null);
   const [failed, setFailed] = useState(false);
+  const [riverData, setRiverData] = useState<FeatureCollection | null>(null);
 
   useEffect(() => {
     loadBoundaries().then(setData, () => setFailed(true));
+    // Rivers are a nicety: if they fail, the map simply shows none.
+    loadRivers().then(setRiverData, () => {});
   }, []);
 
   const selected = useMemo(() => new Set(outlineNames.map((n) => n.toLowerCase())), [outlineNames]);
@@ -67,6 +86,13 @@ export default function DistrictMap({
     return picked.length ? L.geoJSON(fc).getBounds() : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, selected]);
+
+  const districtRivers = useMemo<FeatureCollection | null>(() => {
+    if (!riverData) return null;
+    const features = riverData.features.filter((f) => isSelected(f));
+    return features.length ? { type: "FeatureCollection", features } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [riverData, selected]);
 
   return (
     <MapContainer
@@ -90,6 +116,21 @@ export default function DistrictMap({
           onEachFeature={(f, layer) => {
             if (!isSelected(f)) layer.bindTooltip(String(f.properties?.district ?? ""), { sticky: true });
           }}
+        />
+      )}
+      {districtRivers && (
+        <GeoJSON
+          key={`rivers-${[...selected].join("|")}`}
+          data={districtRivers}
+          attribution="Rivers: HydroSHEDS"
+          interactive={false}
+          style={(f) => ({
+            color: "var(--color-river-deep)",
+            weight: RIVER_WEIGHT[Number(f?.properties?.size)] ?? 1.2,
+            opacity: 0.9,
+            lineCap: "round",
+            lineJoin: "round",
+          })}
         />
       )}
       <FitTo bounds={bounds} center={center} />
