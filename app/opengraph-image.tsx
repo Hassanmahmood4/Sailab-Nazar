@@ -50,8 +50,8 @@ export default function OpengraphImage() {
               color: "#526375",
             }}
           >
-            River gauge readings, rainfall and terrain turned into a
-            plain-language forecast for any district.
+            Satellite flood maps, rainfall and disaster records turned
+            into a plain-language flood risk for any district.
           </div>
         </div>
 

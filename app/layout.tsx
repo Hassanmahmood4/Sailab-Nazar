@@ -18,7 +18,7 @@ const martian = Martian_Mono({
 });
 
 const DESCRIPTION =
-  "Flood risk forecasts for every district in Pakistan, built from river gauge readings, rainfall, and terrain.";
+  "The chance of flooding for any district in Pakistan, learned from satellite flood maps, rainfall and disaster records, 2015–2025.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "flood risk",
     "Pakistan",
     "Indus",
-    "river gauge",
+    "satellite flood maps",
     "monsoon",
     "forecast",
     "district",

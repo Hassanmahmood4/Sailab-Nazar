@@ -4,7 +4,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 export const metadata: Metadata = {
   title: "Flood risk by district",
   description:
-    "Pick a district and a horizon to get a flood risk level, the readings behind it, and the rainfall trend.",
+    "Pick a district, a date and a window to get the chance of flooding, the reasons behind it, typical rainfall and the district's flood record.",
 };
 
 export default function DashboardPage() {
@@ -16,7 +16,7 @@ export default function DashboardPage() {
             Flood risk by district
           </h1>
           <p className="mt-2 max-w-[58ch] leading-relaxed text-ink-soft">
-            Every forecast comes with the readings that produced it. Nothing here
+            Every answer comes with the reasons that produced it. Nothing here
             replaces an official warning.
           </p>
         </div>

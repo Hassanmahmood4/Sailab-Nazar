@@ -2,7 +2,7 @@
  * Districts of Pakistan with headquarters coordinates, the channel that
  * governs their flood behaviour, and a baseline exposure weight (0–1)
  * derived from floodplain position. Exposure feeds the local fallback
- * model; the real service recomputes it from terrain.
+ * estimate only; the service uses each district's satellite flood record.
  *
  * Tuple: [name, lat, lng, river, exposure]
  */

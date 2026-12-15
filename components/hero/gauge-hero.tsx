@@ -446,9 +446,9 @@ export function GaugeHero() {
             className="reveal mt-5 max-w-[52ch] text-[clamp(0.9375rem,1.15vw,1.0625rem)] leading-relaxed text-ink-soft"
             style={{ ["--reveal-delay" as string]: "150ms" }}
           >
-            Sailab Nazar reads river gauges, rainfall, and terrain to forecast
-            flood risk for any district in Pakistan, from 24 hours to a week
-            ahead.
+            Sailab Nazar learned from eleven years of satellite flood maps,
+            rainfall and disaster records to give the chance of flooding for
+            any district in Pakistan, from 24 hours to a week ahead.
           </p>
         </div>
 

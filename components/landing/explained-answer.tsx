@@ -19,35 +19,21 @@ type Factor = {
   weight: number;
 };
 
+/* The trained model's own answer for Dadu, 20 August, the next 3 days,
+   heavy rain falling — as POST /forecast returns it, weights included. */
 const FACTORS: Factor[] = [
-  {
-    text: "The Indus at Sukkur is 0.7 m below flood stage and rising through the week",
-    direction: "raises",
-    weight: 0.86,
-  },
-  {
-    text: "142 mm of rain fell on the upstream catchment in the past seven days",
-    direction: "raises",
-    weight: 0.64,
-  },
-  {
-    text: "Most of the district lies under 30 m elevation, within 12 km of the channel",
-    direction: "raises",
-    weight: 0.41,
-  },
-  {
-    text: "Manchar Lake is still 1.4 m below the level it held in August 2022",
-    direction: "lowers",
-    weight: 0.27,
-  },
+  { text: "Satellites saw Dadu flooded in 15% of August weeks, 2015–2025", direction: "raises", weight: 1 },
+  { text: "Time of year: August", direction: "raises", weight: 0.89 },
+  { text: "Heavy rain falling in the area now", direction: "raises", weight: 0.74 },
+  { text: "Where the district lies and its size", direction: "lowers", weight: 0.34 },
 ];
 
 /* Matches the dashboard: a bar that raises risk takes the level's colour —
-   High here — and a counterweight is drawn neutral so it stays legible at
+   Severe here — and a counterweight is drawn neutral so it stays legible at
    every level. See components/dashboard/risk-result.tsx. */
 function FactorRow({ factor }: { factor: Factor }) {
   const raises = factor.direction === "raises";
-  const color = raises ? "var(--color-risk-high)" : "var(--color-ink-soft)";
+  const color = raises ? "var(--color-risk-severe)" : "var(--color-ink-soft)";
 
   return (
     <li className="flex items-start gap-3.5 border-b border-rule px-5 py-4 last:border-b-0">
@@ -88,10 +74,10 @@ export function ExplainedAnswer() {
           </h2>
 
           <p className="mt-5 max-w-[42ch] leading-relaxed text-river-shade">
-            Every forecast arrives with the readings that produced it, ordered
-            by how much each one moved the result and written in plain language.
-            Nothing is phrased as model internals: a factor is a river level, a
-            rainfall total, or a fact about the ground.
+            Every answer arrives with the reasons that produced it, ordered by
+            how much each one moved the result and written in plain language.
+            Nothing is phrased as model internals: a reason is the season, the
+            rain, or how often the district has flooded before.
           </p>
 
           <p className="mt-4 max-w-[42ch] leading-relaxed text-river-shade">
@@ -130,13 +116,13 @@ export function ExplainedAnswer() {
               <div>
                 <h3 className="display text-[1.375rem] font-extrabold">Dadu</h3>
                 <p className="mt-0.5 text-[0.8125rem] text-ink-soft">
-                  Sindh · Indus and Manchar · the next 3 days
+                  Sindh · 20 August · the next 3 days · heavy rain
                 </p>
               </div>
               <p className="mark text-right">
-                illustrative example
+                example date
                 <br />
-                not a live reading
+                the trained model&apos;s answer
               </p>
             </div>
 
@@ -146,9 +132,9 @@ export function ExplainedAnswer() {
               <div className="flex items-baseline gap-3">
                 <span
                   className="display text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold"
-                  style={{ color: "var(--color-risk-high)" }}
+                  style={{ color: "var(--color-risk-severe)" }}
                 >
-                  High
+                  Severe
                 </span>
                 <span className="flex gap-1" aria-hidden="true">
                   {[0, 1, 2, 3].map((i) => (
@@ -157,15 +143,15 @@ export function ExplainedAnswer() {
                       className="block h-4 w-1.5 rounded-[1px]"
                       style={{
                         background:
-                          i < 3 ? "var(--color-risk-high)" : "var(--color-rule)",
+                          i < 4 ? "var(--color-risk-severe)" : "var(--color-rule)",
                       }}
                     />
                   ))}
                 </span>
               </div>
               <p className="readout text-[0.875rem] text-ink-soft">
-                <span className="text-[1.125rem] text-ink">58%</span> chance of
-                crossing flood stage
+                <span className="text-[1.125rem] text-ink">45%</span> chance of
+                flooding · river and plains
               </p>
             </div>
 
