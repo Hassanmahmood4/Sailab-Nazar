@@ -58,7 +58,7 @@ The dashboard sends the form to `POST /forecast`. Two models answer at once:
 
 | Model | Learned from | Catches |
 |---|---|---|
-| **River and plains**: gradient-boosted trees, with constraints so that more rain or a longer window never lowers the chance | Copernicus GFM satellite flood maps, 2015–2025 | Rivers overtopping and water standing on the plains |
+| **River and plains**: gradient-boosted trees, with constraints so that more rain, a higher river or a longer window never lowers the chance | Copernicus GFM satellite flood maps, 2015–2025 | Rivers overtopping and water standing on the plains |
 | **Flash and city**: logistic regression | EM-DAT disaster records, 2001–2025 | Flash floods in valleys and water in city streets. Radar misses both. |
 
 The service turns the form into each model's inputs. From tables stored in
@@ -70,7 +70,16 @@ use recorded CHIRPS rain saved in the model file. Recent and future days come
 from [Open-Meteo](https://open-meteo.com/), with no API key; its forecast reaches 16 days
 ahead. If no rain is available for a day, because it is too far ahead or the
 weather service did not answer, typical rain for the season stands in, and
-the answer says so. The heavy-rain box means at least 25 mm today. Then:
+the answer says so. The heavy-rain box means at least 25 mm today.
+
+The river model also reads **river flow** (`service/app/flow.py`): how much
+water the district's main river carries today compared with normal for the
+season, whether it is rising, and the highest flow expected in the window.
+Past dates use the GloFAS v4 record saved in the model file; recent days and
+the GloFAS forecast come from Open-Meteo's flood API, and typical flow for the
+season stands in when neither is available. 38 districts have no large river
+in GloFAS (most of Balochistan, the Thar desert, parts of Karachi) and are
+read on rain alone. Then:
 
 1. Each model scores every window (24 hours, 3 days, 7 days).
 2. A dashboard district that spans several official districts (Karachi,
@@ -79,7 +88,8 @@ the answer says so. The heavy-rain box means at least 25 mm today. Then:
    flood it is. Flash chances are small numbers even when risk is clearly
    up, so the flash model has its own cut-offs (Medium 2.5%, High 6%,
    Severe 15%).
-4. A longer window never shows a lower chance than a shorter one.
+4. A longer window never shows a lower chance than a shorter one. At the
+   same level, the higher of the two chances is shown.
 5. The chance becomes a level. Floods are rare, so the cut-offs sit low
    (river model shown):
 
@@ -93,7 +103,8 @@ the answer says so. The heavy-rain box means at least 25 mm today. Then:
 The reasons come from occlusion: each input is swapped for its training
 median, the row is scored again, and the difference is written out in
 plain language, for example "Satellites saw Dadu flooded in 15% of August
-weeks, 2015–2025" or "Rain upstream in the river catchment: about 60 mm in 3 days".
+weeks, 2015–2025", "Rain upstream in the river catchment: about 60 mm in 3 days" or
+"Main river: 7,395 m³/s today, far above normal for August (usually 2,187)".
 
 If `NEXT_PUBLIC_API_URL` is not set, the dashboard falls back to a rough
 local estimate and labels every answer as one.
@@ -113,12 +124,17 @@ git ignores. The notebook writes one file, `model.joblib`, which goes into
 | [Copernicus Global Flood Monitoring](https://global-flood.emergency.copernicus.eu/) | Every Sentinel-1 radar pass over Pakistan since 2015, about 74,000 scenes, reduced to how much of each district stood under water that day. This is the river model's label. |
 | [CHIRPS v3](https://www.chc.ucsb.edu/data/chirps3) | Daily rainfall on a 5 km grid, averaged over each district and over each district's upstream catchment, 2014–2025. The rain inputs for training and for past dates, and the typical rain for any district and date. |
 | [HydroRIVERS](https://www.hydrosheds.org/products/hydrorivers) (HydroSHEDS) | The river network: which catchment drains into each district, and how big its rivers are. Also the rivers drawn on the dashboard map. |
+| [GloFAS v4](https://global-flood.emergency.copernicus.eu/) (Copernicus), via [Open-Meteo's flood API](https://open-meteo.com/en/docs/flood-api) | Daily flow of each district's main river on a 5 km grid, 2014–2025, for training and past dates; live, recent flow and the GloFAS forecast. |
 | [Open-Meteo](https://open-meteo.com/) | Live: recent rain and the rain forecast for dates past the CHIRPS record. Not used in training. |
 | [EM-DAT](https://www.emdat.be/) | 73 flood and wet-landslide disasters since 2001, matched to the 117 districts they name. This is the flash model's label. |
 | [OCHA district boundaries](https://data.humdata.org/dataset/cod-ab-pak) via HDX | All 160 districts. Used to average the rain and flood maps over each district, and simplified into `public/districts.geojson` and `lib/coverage.json` for the maps. |
 
 The model was also checked against the TU Wien map of the 2022 flood and
-NDMA's district records.
+NDMA's district records. For v3, five candidate datasets were tested the same
+way as below: river flow, temperature (ERA5), terrain (HydroSHEDS elevation),
+built-up land (GHSL) and combinations. Only river flow improved the results,
+so only river flow was added; in the flash model its effect came out
+negative, so it feeds the river model only.
 
 ## How good it is
 
@@ -131,21 +147,25 @@ Every year is held out in turn (trained on the other ten), so no flood is
 scored by a model that saw it. The forecast is issued the day before, for the
 next 3 days.
 
-| | v1 (district and season only) | v2 (with rain) |
-|---|---|---|
-| Floods rated Medium or higher | 51% | 57% |
-| Floods rated High or higher | 28% | 36% |
-| News-reported floods rated High or higher | 5% | 55% |
-| Normal dates wrongly rated High or higher | 21% | 16% |
-| Flood year ranked above the same district's normal years | 35% | 55% (news events 85%) |
+| | v1 (district and season only) | v2 (with rain) | v3 (rain and river flow) |
+|---|---|---|---|
+| Floods rated Medium or higher | 51% | 57% | 59% |
+| Floods rated High or higher | 28% | 36% | 36% |
+| News-reported floods rated High or higher | 5% | 55% | 59% |
+| Normal dates wrongly rated Medium or higher | | 42% | 37% |
+| Normal dates wrongly rated High or higher | 21% | 16% | 14% |
+| Flood year ranked above the same district's normal years | 35% | 55% (news events 85%) | 58% (news events 92%) |
 
 v1 could not tell 2022 from 2023: same district, same date, same answer. v2
-reads the rain, so it can. With no forecast (typical rain for the window
-ahead), news floods at High or higher drop to 45%.
+reads the rain, so it can. v3 also sees floods that arrive down the river:
+Kasur (Ravi and Sutlej, August 2025) and Multan (Chenab, September 2025) went
+from Low to High. With no forecast (typical rain ahead, today's flow held),
+news floods at High or higher drop to 55%.
 
 **River model, held-out years.** Trained on 2015–2023, tested on 2024–2025:
-ROC AUC 0.955 and PR AUC 0.378, against a 2.5% flood rate (v1: 0.905 and
-0.319). The flash model learns from far fewer events, so read its answers as
+ROC AUC 0.961 and PR AUC 0.364, against a 2.5% flood rate (v2: 0.955 and
+0.378; v1: 0.905 and 0.319). Over all eleven held-out years in turn, PR AUC
+is 0.337 (v2: 0.325). The flash model learns from far fewer events, so read its answers as
 "elevated or not" rather than as exact odds. `GET /metrics` returns the full set.
 
 ## Running it
@@ -289,7 +309,8 @@ A strict Content-Security-Policy, HSTS and frame-denial ship in
 | Copernicus Global Flood Monitoring | River model labels | © European Union, Copernicus Emergency Management Service |
 | CHIRPS v3 | Rainfall features and typical rain | Climate Hazards Center, UC Santa Barbara |
 | HydroRIVERS | River catchments and the map's rivers | Lehner & Grill 2013, HydroSHEDS |
-| Open-Meteo | Live rain and rain forecast | Open-Meteo.com, CC BY 4.0; free for non-commercial use |
+| GloFAS v4 | River flow, history and forecast | Copernicus Emergency Management Service, © European Union; served by Open-Meteo |
+| Open-Meteo | Live rain, rain forecast and river flow | Open-Meteo.com, CC BY 4.0; free for non-commercial use |
 | EM-DAT | Flash model labels | CRED / UCLouvain, free for non-commercial use |
 | OCHA administrative boundaries | District averaging and map outlines | OCHA, via the Humanitarian Data Exchange |
 
@@ -299,11 +320,11 @@ Management Authority and the Pakistan Meteorological Department.
 
 ## Known gaps
 
-- The model sees rain, not river levels or dam releases. Floods driven by
-  water released upstream outside its rain data (the Sutlej and Ravi in
-  2025) or by rain the satellites underestimate in the mountains can be
-  missed. The Kabul and Swat floods at Nowshera and Charsadda (2010, 2022)
-  are still rated Low.
+- River flow is modelled (GloFAS), not measured at gauges, and each district
+  reads one point on its largest river. Nowshera's point is on the Indus,
+  not the Kabul that floods it, and GloFAS underestimates the 2022 Swat and
+  Kabul peak, so Nowshera and Charsadda (2010, 2022) are still rated Low.
+  Dam and barrage releases are only partly captured.
 - Live rain comes from Open-Meteo, the training rain from CHIRPS. The two
   measure rain differently, so live answers can lean a little high or low.
 - Satellites count the river's normal summer spread as flooding in a few
