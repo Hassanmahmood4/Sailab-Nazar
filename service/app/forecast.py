@@ -21,6 +21,8 @@ from __future__ import annotations
 import math
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+
+import numpy as np
 from datetime import date
 
 from . import flow as riverflow
@@ -82,6 +84,17 @@ def level_index(lookups: dict, kind: str, probability: float) -> int:
     """0 Low … 3 Severe. Each model has its own cut-offs (lookups["levels"]); older bundles share the river ones."""
     severe, high, medium = (lookups.get("levels") or {}).get(kind) or (0.35, 0.15, 0.05)
     return 3 if probability >= severe else 2 if probability >= high else 1 if probability >= medium else 0
+
+
+def calibrated(lookups: dict, kind: str, p: float, contributions: dict[str, float]) -> tuple[float, dict[str, float]]:
+    """The model's raw chance corrected to the flood rate actually seen (lookups["calibration"], river only),
+    and each contribution re-measured on the corrected scale. Bundles without a correction pass through."""
+    m = (lookups.get("calibration") or {}).get(kind)
+    if not m:
+        return p, contributions
+    f = lambda x: float(np.interp(x, m["x"], m["y"]))
+    shown = f(p)
+    return shown, {k: shown - f(p - c) for k, c in contributions.items()}
 
 
 def rank(lookups: dict, s: "Score") -> tuple[int, float]:
@@ -209,7 +222,7 @@ def score_all(bundle: Bundle, pcodes: list[str], when: date, heavy: bool,
                 if flows is not None:
                     r = {**r, **riverflow.inputs(lookups, pc, flows[pc], when, h)}
                 v = make(lookups, pc, doy, month, h, heavy, r)
-                p, c = occlusion(mdl, names, medians, v)
+                p, c = calibrated(lookups, kind, *occlusion(mdl, names, medians, v))
                 parts.append(Score(p, kind, pc, h, c, v))
             mean = sum(x.probability for x in parts) / len(parts)
             rep = min(parts, key=lambda x: abs(x.probability - mean))

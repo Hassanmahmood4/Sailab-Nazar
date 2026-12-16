@@ -90,15 +90,17 @@ read on rain alone. Then:
    Severe 15%).
 4. A longer window never shows a lower chance than a shorter one. At the
    same level, the higher of the two chances is shown.
-5. The chance becomes a level. Floods are rare, so the cut-offs sit low
-   (river model shown):
+5. The river chance is corrected to the flood rate actually seen in
+   held-out years (calibration): of all the days it shows about 40%,
+   satellites saw flooding on about 40%. Then the chance becomes a level.
+   Floods are rare, so the cut-offs sit low (river model shown):
 
 | Level | Chance | What it means |
 |---|---|---|
-| Low | under 5% | No action needed |
-| Medium | 5 to 15% | Watch the forecast |
-| High | 15 to 35% | Prepare to move |
-| Severe | 35% and over | Move now |
+| Low | under 4% | No action needed |
+| Medium | 4 to 15% | Watch the forecast |
+| High | 15 to 30% | Prepare to move |
+| Severe | 30% and over | Move now |
 
 The reasons come from occlusion: each input is swapped for its training
 median, the row is scored again, and the difference is written out in
@@ -165,7 +167,8 @@ news floods at High or higher drop to 55%.
 **River model, held-out years.** Trained on 2015–2023, tested on 2024–2025:
 ROC AUC 0.961 and PR AUC 0.364, against a 2.5% flood rate (v2: 0.955 and
 0.378; v1: 0.905 and 0.319). Over all eleven held-out years in turn, PR AUC
-is 0.337 (v2: 0.325). The flash model learns from far fewer events, so read its answers as
+is 0.337 (v2: 0.325). The river model's chances are calibrated (see step 5 above). The flash model learns from far fewer
+events and could not be calibrated reliably, so read its answers as
 "elevated or not" rather than as exact odds. `GET /metrics` returns the full set.
 
 ## Running it

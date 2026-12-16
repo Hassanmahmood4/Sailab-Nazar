@@ -100,10 +100,10 @@ export function HowItWorks() {
                 </thead>
                 <tbody>
                   {[
-                    ["Low", "under 5%", "No action needed", "--color-risk-low"],
-                    ["Medium", "5 to 15%", "Watch the forecast", "--color-risk-medium"],
-                    ["High", "15 to 35%", "Prepare to move", "--color-risk-high"],
-                    ["Severe", "35% and over", "Move now", "--color-risk-severe"],
+                    ["Low", "under 4%", "No action needed", "--color-risk-low"],
+                    ["Medium", "4 to 15%", "Watch the forecast", "--color-risk-medium"],
+                    ["High", "15 to 30%", "Prepare to move", "--color-risk-high"],
+                    ["Severe", "30% and over", "Move now", "--color-risk-severe"],
                   ].map(([level, prob, meaning, token]) => (
                     <tr key={level} className="border-b border-rule">
                       <td className="py-3 text-[0.875rem] font-semibold">
