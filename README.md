@@ -91,16 +91,17 @@ read on rain alone. Then:
 4. A longer window never shows a lower chance than a shorter one. At the
    same level, the higher of the two chances is shown.
 5. The river chance is corrected to the flood rate actually seen in
-   held-out years (calibration): of all the days it shows about 40%,
-   satellites saw flooding on about 40%. Then the chance becomes a level.
-   Floods are rare, so the cut-offs sit low (river model shown):
+   held-out years (calibration): of all the days it shows about 20%,
+   satellites saw flooding beyond the usual seasonal water on about 20%.
+   Then the chance becomes a level. Floods are rare, so the cut-offs sit
+   low (river model shown):
 
 | Level | Chance | What it means |
 |---|---|---|
 | Low | under 4% | No action needed |
-| Medium | 4 to 15% | Watch the forecast |
-| High | 15 to 30% | Prepare to move |
-| Severe | 30% and over | Move now |
+| Medium | 4 to 6% | Watch the forecast |
+| High | 6 to 14% | Prepare to move |
+| Severe | 14% and over | Move now |
 
 The reasons come from occlusion: each input is swapped for its training
 median, the row is scored again, and the difference is written out in
@@ -123,7 +124,7 @@ git ignores. The notebook writes one file, `model.joblib`, which goes into
 
 | Dataset | What it gives the model |
 |---|---|
-| [Copernicus Global Flood Monitoring](https://global-flood.emergency.copernicus.eu/) | Every Sentinel-1 radar pass over Pakistan since 2015, about 74,000 scenes, reduced to how much of each district stood under water that day. This is the river model's label. |
+| [Copernicus Global Flood Monitoring](https://global-flood.emergency.copernicus.eu/) | Every Sentinel-1 radar pass over Pakistan since 2015, about 74,000 scenes, reduced to how much of each district stood under water that day. This is the river model's label: a scene counts as a flood when the share under water is 1.5 times what the district usually has at that month's peak, so wide river beds that spread every summer do not count. |
 | [CHIRPS v3](https://www.chc.ucsb.edu/data/chirps3) | Daily rainfall on a 5 km grid, averaged over each district and over each district's upstream catchment, 2014–2025. The rain inputs for training and for past dates, and the typical rain for any district and date. |
 | [HydroRIVERS](https://www.hydrosheds.org/products/hydrorivers) (HydroSHEDS) | The river network: which catchment drains into each district, and how big its rivers are. Also the rivers drawn on the dashboard map. |
 | [GloFAS v4](https://global-flood.emergency.copernicus.eu/) (Copernicus), via [Open-Meteo's flood API](https://open-meteo.com/en/docs/flood-api) | Daily flow of each district's main river on a 5 km grid, 2014–2025, for training and past dates; live, recent flow and the GloFAS forecast. |
@@ -149,14 +150,21 @@ Every year is held out in turn (trained on the other ten), so no flood is
 scored by a model that saw it. The forecast is issued the day before, for the
 next 3 days.
 
-| | v1 (district and season only) | v2 (with rain) | v3 (rain and river flow) |
-|---|---|---|---|
-| Floods rated Medium or higher | 51% | 57% | 59% |
-| Floods rated High or higher | 28% | 36% | 36% |
-| News-reported floods rated High or higher | 5% | 55% | 59% |
-| Normal dates wrongly rated Medium or higher | | 42% | 37% |
-| Normal dates wrongly rated High or higher | 21% | 16% | 14% |
-| Flood year ranked above the same district's normal years | 35% | 55% (news events 85%) | 58% (news events 92%) |
+| | v1 (district and season only) | v2 (with rain) | v3 (rain and river flow) | v3.1 (season-aware labels) |
+|---|---|---|---|---|
+| Floods rated Medium or higher | 51% | 57% | 59% | 51%* |
+| Floods rated High or higher | 28% | 36% | 36% | 30%* |
+| News-reported floods rated High or higher | 5% | 55% | 59% | 68% |
+| Normal dates wrongly rated Medium or higher | | 42% | 37% | 37% |
+| Normal dates wrongly rated High or higher | 21% | 16% | 14% | 15% |
+| Flood year ranked above the same district's normal years | 35% | 55% (news events 85%) | 58% (news events 92%) | 56% (news events 92%) |
+
+\* The flood list includes 165 satellite "floods" that were only the river's
+usual summer spread over a wide bed (Bhakkar, Leiah, Khushab, Lakki Marwat).
+v3.1 no longer counts those as floods, by design. On the other 504 (EM-DAT,
+news, and satellite floods beyond the season), v3.1 rates 31% High or higher
+against v3's 27%, with no more false alarms; in the riverbed districts, false
+High alarms on normal August dates fell from about 60% to under 20%.
 
 v1 could not tell 2022 from 2023: same district, same date, same answer. v2
 reads the rain, so it can. v3 also sees floods that arrive down the river:
@@ -165,8 +173,9 @@ from Low to High. With no forecast (typical rain ahead, today's flow held),
 news floods at High or higher drop to 55%.
 
 **River model, held-out years.** Trained on 2015–2023, tested on 2024–2025:
-ROC AUC 0.961 and PR AUC 0.364, against a 2.5% flood rate (v2: 0.955 and
-0.378; v1: 0.905 and 0.319). Over all eleven held-out years in turn, PR AUC
+ROC AUC 0.948 and PR AUC 0.250 against a 1.8% rate of floods beyond the season
+(v3, on the older labels that counted riverbed spread: 0.961 and 0.364 against
+2.5%; the two are not comparable, as the season-aware question is harder). Over all eleven held-out years in turn, PR AUC
 is 0.337 (v2: 0.325). The river model's chances are calibrated (see step 5 above). The flash model learns from far fewer
 events and could not be calibrated reliably, so read its answers as
 "elevated or not" rather than as exact odds. `GET /metrics` returns the full set.
@@ -330,10 +339,10 @@ Management Authority and the Pakistan Meteorological Department.
   Dam and barrage releases are only partly captured.
 - Live rain comes from Open-Meteo, the training rain from CHIRPS. The two
   measure rain differently, so live answers can lean a little high or low.
-- Satellites count the river's normal summer spread as flooding in a few
-  wide river beds (Bhakkar, Leiah, Khushab, Lakki Marwat), so those
-  districts read higher than their disaster record. The answer says so when
-  that happens.
+- Satellite radar misses fast valley floods: in the 2022 flood it saw no more
+  water in Nowshera, Charsadda, Peshawar or Swat than in a normal year. Only
+  the flash model (EM-DAT) speaks for those valleys, and it rests on few
+  records.
 - The flash model rests on 73 recorded disasters. Treat its numbers as a
   signal, not exact odds.
 - The dashboard offers 76 flood-relevant districts. The model covers all

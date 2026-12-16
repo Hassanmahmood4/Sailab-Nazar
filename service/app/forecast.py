@@ -54,8 +54,6 @@ ALIASES = {
     ("gb", "diamer"): ["Diamir"],
 }
 
-# Wide river beds that fill every summer: satellites count the normal spread as flooding.
-RIVER_SPREAD = {"Bhakkar", "Leiah", "Khushab", "Lakki Marwat"}
 
 LEVELS = ((35.0, "Severe"), (15.0, "High"), (5.0, "Medium"), (0.0, "Low"))
 
@@ -369,10 +367,8 @@ def forecast(bundle: Bundle, province: str, district: str, horizon: str, heavy: 
             notes.append("Flash floods are rare on any given day, so a few percent is already well above normal "
                          "for the district; the level takes that into account.")
     else:
-        notes.append("River and plains flood risk comes from satellite flood maps, 2015–2025.")
-    if RIVER_SPREAD & set(names):
-        notes.append("Satellites also count the river's normal summer spread over its bed here, "
-                     "so this district reads higher than its disaster record.")
+        notes.append("River and plains flood risk comes from satellite flood maps, 2015–2025: water beyond "
+                     "what normally stands here in this month.")
     if rain:
         used = {src for pc in pcodes for src in rain[pc].source}
         if "weather" in used:
