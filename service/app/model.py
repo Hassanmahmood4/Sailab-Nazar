@@ -79,7 +79,8 @@ def occlusion(model, names: list[str], medians: dict[str, float], values: dict[s
     base = np.array([values[n] for n in names], dtype=float)
     rows = np.tile(base, (len(names) + 1, 1))
     for i, name in enumerate(names):
-        rows[i + 1, i] = medians[name]
+        # An input the district does not have (NaN: no river) stays absent; it explains nothing.
+        rows[i + 1, i] = medians[name] if np.isfinite(base[i]) else base[i]
     with warnings.catch_warnings():
         # Fitted on a DataFrame, scored on an array in the same column order.
         warnings.filterwarnings("ignore", message="X does not have valid feature names")

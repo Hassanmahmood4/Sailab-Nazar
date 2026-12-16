@@ -5,7 +5,9 @@ heavy rain is falling now. Everything else comes from the tables the
 notebook saved inside the model file (``bundle.extras["lookups"]``), and,
 for models trained on rain, from app/rain.py: rain over the past 30 days and
 the window ahead, in the district and upstream of it (recorded, weather
-service, or typical for the season, in that order).
+service, or typical for the season, in that order). Models trained on river
+flow also get the main river's flow from app/flow.py (recorded, GloFAS
+forecast, or typical).
 
     river / plains model   learned from satellite flood maps (Copernicus GFM)
     flash / urban model    learned from disaster records (EM-DAT)
@@ -21,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 
+from . import flow as riverflow
 from . import rain as rainfall
 from .model import Bundle, occlusion
 
@@ -82,9 +85,9 @@ def level_index(lookups: dict, kind: str, probability: float) -> int:
 
 
 def rank(lookups: dict, s: "Score") -> tuple[int, float]:
-    """Order answers by level, then by how far past the model's own Medium cut-off they are."""
-    medium = ((lookups.get("levels") or {}).get(s.kind) or (0.35, 0.15, 0.05))[2]
-    return level_index(lookups, s.kind, s.probability), s.probability / medium
+    """Order answers by level (each model against its own cut-offs), then by the chance shown, so that at the
+    same level a longer window never shows a smaller number."""
+    return level_index(lookups, s.kind, s.probability), s.probability
 
 
 @dataclass
@@ -146,7 +149,8 @@ def flash_values(lookups: dict, pcode: str, doy: int, month: int, h: int, heavy:
         "heavy_x_season": float(heavy) * season,
     }
     if r:
-        v.update(r)  # raw millimetres, for the wording of the reasons; the model reads only its own inputs
+        v.update(r)  # raw millimetres and m³/s, for the wording of the reasons; the model reads only its own inputs
+    if r and "rain_prev3" in r:
         for k in ("rain_today", "rain_prev3", "rain_next", "up_prev3", "up_next", "rain_prev30"):
             v["l_" + k] = math.log1p(max(0.0, r[k]))
         v["rain_x_season"] = v["l_rain_today"] * season
@@ -157,6 +161,18 @@ def needs_rain(bundle: Bundle) -> bool:
     flash = bundle.extras.get("flash") or {}
     names = set(bundle.feature_names) | {f["name"] for f in flash.get("features", [])}
     return bool(names & (RAIN_INPUTS | {"l_" + n for n in RAIN_INPUTS}))
+
+
+def needs_flow(bundle: Bundle) -> bool:
+    return "q_level" in set(bundle.feature_names)
+
+
+def flow_series(bundle: Bundle, pcodes: list[str], when: date) -> dict[str, riverflow.Series | None] | None:
+    if not needs_flow(bundle):
+        return None
+    lookups = _lookups(bundle)
+    with ThreadPoolExecutor(max_workers=min(8, len(pcodes))) as pool:
+        return dict(zip(pcodes, pool.map(lambda pc: riverflow.series(lookups, pc, when), pcodes)))
 
 
 def rain_series(bundle: Bundle, pcodes: list[str], when: date) -> dict[str, rainfall.Series] | None:
@@ -170,7 +186,8 @@ def rain_series(bundle: Bundle, pcodes: list[str], when: date) -> dict[str, rain
 
 
 def score_all(bundle: Bundle, pcodes: list[str], when: date, heavy: bool,
-              rain: dict[str, rainfall.Series] | None = None) -> dict[int, Score]:
+              rain: dict[str, rainfall.Series] | None = None,
+              flows: dict[str, riverflow.Series | None] | None = None) -> dict[int, Score]:
     """Best score for each window, after making longer windows at least as likely as shorter ones.
 
     A dashboard district that covers several OCHA districts (Karachi, Chitral, Kohistan)
@@ -188,7 +205,9 @@ def score_all(bundle: Bundle, pcodes: list[str], when: date, heavy: bool,
         for kind, mdl, names, medians, make in models:
             parts = []
             for pc in pcodes:
-                r = rainfall.inputs(rain[pc], when, h, heavy) if rain else None
+                r = rainfall.inputs(rain[pc], when, h, heavy) if rain else {}
+                if flows is not None:
+                    r = {**r, **riverflow.inputs(lookups, pc, flows[pc], when, h)}
                 v = make(lookups, pc, doy, month, h, heavy, r)
                 p, c = occlusion(mdl, names, medians, v)
                 parts.append(Score(p, kind, pc, h, c, v))
@@ -219,6 +238,13 @@ def factors(bundle: Bundle, s: Score, district_name: str, when: date, heavy: boo
         ahead = f"Rain expected over {window}: about {v['rain_next']:.0f} mm"
         upstream = (f"Rain upstream in the river catchment: about {v['up_prev3']:.0f} mm in 3 days, "
                     f"{v['up_next']:.0f} mm expected")
+    river_text = None
+    if v.get("flow_today_cms") == v.get("flow_today_cms") and "flow_today_cms" in v:
+        ratio = (v["flow_today_cms"] + 1) / (v["flow_typical_cms"] + 1)
+        state = ("far above normal" if ratio >= 2 else "above normal" if ratio >= 1.25
+                 else "below normal" if ratio <= 0.8 else "about normal")
+        river_text = (f"Main river: {v['flow_today_cms']:,.0f} m³/s today, {state} for {month} "
+                      f"(usually {v['flow_typical_cms']:,.0f}); up to {v['flow_ahead_cms']:,.0f} expected")
     if s.kind == "river" and "rain_prev3" in v:
         groups = {
             recent: ["rain_today", "rain_prev3"],
@@ -232,6 +258,8 @@ def factors(bundle: Bundle, s: Score, district_name: str, when: date, heavy: boo
             "Where the district lies and its size": ["lat", "lon", "area_sqkm"],
             f"Looking {window.removeprefix('the ')}": ["horizon_days"],
         }
+        if river_text:
+            groups[river_text] = ["q_level", "q_anom", "q_rise3", "q_next"]
     elif s.kind == "flash" and "l_rain_prev3" in v:
         groups = {
             recent: ["l_rain_today", "l_rain_prev3", "rain_x_season"],
@@ -281,8 +309,11 @@ def forecast(bundle: Bundle, province: str, district: str, horizon: str, heavy: 
     lookups = _lookups(bundle)
     pcodes = resolve(bundle, province, district)
     h = HORIZON_DAYS[horizon]
-    rain = rain_series(bundle, pcodes, when)
-    scores = score_all(bundle, pcodes, when, heavy, rain)
+    with ThreadPoolExecutor(max_workers=2) as pool:      # rain and river flow side by side
+        rain_job = pool.submit(rain_series, bundle, pcodes, when)
+        flow_job = pool.submit(flow_series, bundle, pcodes, when)
+        rain, flows = rain_job.result(), flow_job.result()
+    scores = score_all(bundle, pcodes, when, heavy, rain, flows)
     s = scores[h]
     pct = round(s.probability * 100, 1)
     doy = when.timetuple().tm_yday
@@ -336,6 +367,16 @@ def forecast(bundle: Bundle, province: str, district: str, horizon: str, heavy: 
         if "typical" in used:
             notes.append("No rain data for some of these days (too far ahead, or the weather service did not "
                          "answer), so typical rain for the season stands in for them.")
+    if flows is not None:
+        fused = {src for f in flows.values() if f for src in f.source}
+        if not any(flows.values()):
+            notes.append("No large river runs through this district in the GloFAS river model, so the forecast "
+                         "reads rain alone.")
+        elif "typical" in fused:
+            notes.append("No river flow data for some of these days, so the river's typical flow for the "
+                         "season stands in for them.")
+        elif "forecast" in fused:
+            notes.append("River flow from GloFAS (Copernicus) via Open-Meteo, including its forecast.")
     if when.month in (11, 12, 1, 2, 3, 4) and pct < 1:
         notes.append("Outside the monsoon, floods are rare almost everywhere.")
 

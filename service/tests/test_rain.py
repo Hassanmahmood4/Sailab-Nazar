@@ -37,8 +37,8 @@ def test_weather_service_fills_the_gap(monkeypatch) -> None:
     rain._cache.clear()
 
     def fake(url, params):
-        start = date(2026, 5, 1) - timedelta(days=rain.PAST_DAYS)
-        n = rain.PAST_DAYS + rain.FORECAST_DAYS
+        start = date(2026, 5, 1) - timedelta(days=rain.PAST_DAYS - 1)
+        n = rain.PAST_DAYS + rain.FORECAST_DAYS - 1
         return {"daily": {"time": [(start + timedelta(days=k)).isoformat() for k in range(n)],
                           "precipitation_sum": [7.0] * n}}
 
@@ -46,6 +46,29 @@ def test_weather_service_fills_the_gap(monkeypatch) -> None:
     s = rain.series(lookups(), "PK1", date(2026, 5, 1), 29, 7, today=date(2026, 5, 1))
     assert set(s.source) == {"weather"}
     assert s.local[29] == 7.0 and s.up[29] == 7.0         # no upstream catchment: the district's own points
+
+
+def test_weather_requests_are_small_and_shared(monkeypatch) -> None:
+    monkeypatch.setattr(rain, "LIVE", True)
+    rain._cache.clear()
+    calls = []
+
+    def fake(url, params):
+        calls.append(params)
+        start = date(2026, 5, 1) - timedelta(days=rain.PAST_DAYS - 1)
+        n = rain.PAST_DAYS + rain.FORECAST_DAYS - 1
+        one = {"daily": {"time": [(start + timedelta(days=k)).isoformat() for k in range(n)],
+                         "precipitation_sum": [1.0] * n}}
+        return [one] * len(params["latitude"].split(","))   # Open-Meteo: one answer per point
+
+    monkeypatch.setattr(rain, "_get_json", fake)
+    lk = lookups()
+    lk["rain_points"]["PK1"]["local"] = [{"lat": 30.0 + i, "lon": 70.0, "w": w} for i, w in enumerate((.1, .5, .4))]
+    for when in (date(2026, 5, 1), date(2026, 4, 30)):       # two forecasts, same day: one request
+        rain.series(lk, "PK1", when, 29, 7, today=date(2026, 5, 1))
+    assert len(calls) == 1
+    assert calls[0]["latitude"] == "31.0,32.0"                 # the two heaviest points only
+    assert calls[0]["past_days"] + calls[0]["forecast_days"] <= 40
 
 
 def test_weather_failure_is_not_an_error(monkeypatch) -> None:
